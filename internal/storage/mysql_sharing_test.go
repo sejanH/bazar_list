@@ -22,6 +22,7 @@ func setupTestDB(t *testing.T) (*storage.MySQLStorage, *gorm.DB) {
 		&models.Item{},
 		&models.ListMember{},
 		&models.ListActivity{},
+		&models.PaymentCard{},
 	)
 	if err != nil {
 		t.Fatalf("failed to auto-migrate tables: %v", err)

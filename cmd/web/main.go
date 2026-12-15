@@ -9,6 +9,7 @@ import (
 
 	"github.com/gorilla/mux"
 	"github.com/sejan/bazarlist/internal/api"
+	"github.com/sejan/bazarlist/internal/fx"
 	"github.com/sejan/bazarlist/internal/live"
 	"github.com/sejan/bazarlist/internal/storage"
 )
@@ -39,6 +40,8 @@ func main() {
 	authHandler := api.NewAuthHandler(store)
 	listHandler := api.NewListHandler(store, liveHub)
 	sharingHandler := api.NewSharingHandler(store, liveHub)
+	cardHandler := api.NewCardHandler(store)
+	fxHandler := api.NewFxHandler(fx.NewService())
 
 	// Create router
 	router := mux.NewRouter()
@@ -60,6 +63,16 @@ func main() {
 	apiRouter.HandleFunc("/lists/{id}", listHandler.GetList).Methods("GET")
 	apiRouter.HandleFunc("/lists/{id}", listHandler.UpdateList).Methods("PUT", "PATCH")
 	apiRouter.HandleFunc("/lists/{id}", listHandler.DeleteList).Methods("DELETE")
+	apiRouter.HandleFunc("/lists/{id}/card", listHandler.SetListCard).Methods("PUT")
+
+	// Payment cards
+	apiRouter.HandleFunc("/cards", cardHandler.GetCards).Methods("GET")
+	apiRouter.HandleFunc("/cards", cardHandler.CreateCard).Methods("POST")
+	apiRouter.HandleFunc("/cards/{id}", cardHandler.UpdateCard).Methods("PUT", "PATCH")
+	apiRouter.HandleFunc("/cards/{id}", cardHandler.DeleteCard).Methods("DELETE")
+
+	// Exchange rates
+	apiRouter.HandleFunc("/fx/usd-bdt", fxHandler.GetUSDBDT).Methods("GET")
 
 	// Items CRUD
 	apiRouter.HandleFunc("/lists/{id}/items", listHandler.GetItems).Methods("GET")

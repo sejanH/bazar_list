@@ -1,6 +1,6 @@
 // IndexedDB Data Layer for Bazar List Offline-First PWA
 const DB_NAME = 'bazarlist_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 class AppDB {
   constructor() {
@@ -25,6 +25,12 @@ class AppDB {
         // Outbox Store (Operations Queue)
         if (!db.objectStoreNames.contains('outbox')) {
           db.createObjectStore('outbox', { keyPath: 'id', autoIncrement: true });
+        }
+
+        // Cards Store
+        if (!db.objectStoreNames.contains('cards')) {
+          const cardStore = db.createObjectStore('cards', { keyPath: 'id' });
+          cardStore.createIndex('user_id', 'user_id', { unique: false });
         }
 
         // Meta Store
@@ -164,6 +170,48 @@ class AppDB {
       const store = tx.objectStore('lists');
       store.delete(id);
 
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  // --- Cards Store Methods ---
+
+  async saveCards(cards, userId) {
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['cards'], 'readwrite');
+      const store = tx.objectStore('cards');
+      (cards || []).forEach(card => {
+        store.put({ ...card, user_id: userId || card.user_id, _updated_at: Date.now() });
+      });
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  async saveCard(card, userId) {
+    return this.saveCards([card], userId);
+  }
+
+  async getCards(userId) {
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['cards'], 'readonly');
+      const request = tx.objectStore('cards').getAll();
+      request.onsuccess = () => {
+        const cards = request.result || [];
+        resolve(cards.filter(c => !userId || c.user_id === userId));
+      };
+      request.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  async deleteCard(id) {
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['cards'], 'readwrite');
+      tx.objectStore('cards').delete(id);
       tx.oncomplete = () => resolve(true);
       tx.onerror = (e) => reject(e.target.error);
     });

@@ -156,6 +156,100 @@
         background: white;
     }
 
+    .form-group select {
+        width: 100%;
+        padding: 12px 16px;
+        background: #f0eee6;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-family: inherit;
+        color: var(--text-main);
+        transition: all 0.2s;
+    }
+
+    .form-group select:focus {
+        outline: 2px solid var(--accent-amber);
+        outline-offset: 1px;
+        border-color: var(--accent-amber);
+        background: white;
+    }
+
+    .card-brand-preview {
+        min-height: 26px;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+    }
+
+    .card-brand {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 27px;
+        border-radius: 5px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        color: #ffffff;
+        flex-shrink: 0;
+    }
+
+    .card-brand.visa { background: #1a1f71; font-style: italic; }
+    .card-brand.amex { background: #2e77bc; font-size: 9px; }
+    .card-brand.other { background: var(--primary); font-size: 9px; }
+
+    .card-brand.mastercard { background: #f4f4f2; }
+    .card-brand.mastercard i {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #eb001b;
+        display: block;
+    }
+    .card-brand.mastercard i + i {
+        background: #f79e1b;
+        margin-left: -6px;
+        mix-blend-mode: multiply;
+    }
+
+    .currency-radio-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin-top: 10px;
+        padding: 8px 12px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+    }
+
+    .currency-radio-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .currency-radio {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-main);
+        cursor: pointer;
+    }
+
+    .currency-radio input {
+        accent-color: var(--primary);
+        width: 16px;
+        height: 16px;
+    }
+
     .btn {
         width: 100%;
         padding: 14px;
@@ -1243,6 +1337,23 @@
                 </div>
             </div>
 
+            <!-- Cards View -->
+            <div id="cardsSubView" class="hidden summary-container">
+                <div class="summary-section-header" style="margin-bottom: 16px;">
+                    <div class="summary-section-title">
+                        <i data-lucide="credit-card" class="text-primary" size="18"></i>
+                        Payment Cards
+                    </div>
+                    <span class="user-name" id="cardsCountBadge">0 cards</span>
+                </div>
+                <div id="cardsContainer" style="display: flex; flex-direction: column; gap: 10px;">
+                    <!-- Rendered by JS -->
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 16px;">
+                    Cards are private to your account. Attach one to a list to enter prices in its currency.
+                </p>
+            </div>
+
             <!-- Summary View -->
             <div id="summarySubView" class="hidden summary-container">
                 <!-- Month Filter for Summary -->
@@ -1263,6 +1374,7 @@
                 <div class="summary-hero-card">
                     <div class="summary-label">Monthly Expenditure</div>
                     <div id="summaryHeroTotal" class="summary-value">৳0.00</div>
+                    <div id="fxNote" class="summary-meta" style="font-size: 0.7rem; margin-top: 8px;"></div>
                     <div class="summary-meta">
                         <span id="summaryHeroMonth">Loading...</span>
                         <span><span id="summaryHeroListsCount">0</span> lists</span>
@@ -1322,6 +1434,9 @@
             <button id="addListBtn" class="fab" onclick="showAddListModal()">
                 <i data-lucide="plus" size="28"></i>
             </button>
+            <button id="addCardBtn" class="fab hidden" onclick="showAddCardModal()">
+                <i data-lucide="plus" size="28"></i>
+            </button>
         </div>
 
         <!-- List Detail Page -->
@@ -1347,6 +1462,19 @@
             </header>
 
             <div class="lists-container" style="flex: 1; overflow-y: auto;">
+                <div id="listCardBar" style="margin: 12px 16px 0;">
+                    <div class="filter-bar" style="margin: 0;">
+                        <i data-lucide="credit-card" class="text-primary" size="16"></i>
+                        <select id="listCardSelect" class="month-select" style="flex: 1;" onchange="setListCard(this.value)">
+                            <option value="0">No card</option>
+                        </select>
+                    </div>
+                    <div class="currency-radio-row">
+                        <span class="currency-radio-label">Purchase currency</span>
+                        <label class="currency-radio"><input type="radio" name="purchaseCurrency" value="USD" onchange="updateListCardCurrency()"> USD $</label>
+                        <label class="currency-radio"><input type="radio" name="purchaseCurrency" value="BDT" checked onchange="updateListCardCurrency()"> BDT ৳</label>
+                    </div>
+                </div>
                 <div id="itemsContainer">
                     <!-- Items will be rendered here -->
                 </div>
@@ -1383,6 +1511,10 @@
             <div class="nav-item" onclick="scrollToSummary()">
                 <i data-lucide="bar-chart-3"></i>
                 <span>Summary</span>
+            </div>
+            <div class="nav-item" onclick="showCardsPage()">
+                <i data-lucide="credit-card"></i>
+                <span>Cards</span>
             </div>
             <div class="nav-item" onclick="logout()">
                 <i data-lucide="user"></i>
@@ -1431,6 +1563,33 @@
             <div class="modal-buttons" style="display:flex; gap:12px; margin-top:24px">
                 <button class="btn btn-secondary" style="margin-top:0" onclick="closeModals()">Cancel</button>
                 <button class="btn" id="itemModalBtn" onclick="saveItem()">Add Item</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Card Modal -->
+    <div id="addCardModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="cardModalTitle">Add Payment Card</h3>
+            </div>
+            <div class="form">
+                <div class="form-group">
+                    <label>Card Name</label>
+                    <input type="text" id="cardName" placeholder="e.g., Visa Daily" required>
+                </div>
+                <div class="form-group">
+                    <label>Card Number</label>
+                    <input type="text" id="cardNumber" placeholder="4111 1111 1111 4242" inputmode="numeric" maxlength="23" autocomplete="off" oninput="updateCardBrandPreview()">
+                    <div id="cardBrandPreview" class="card-brand-preview"></div>
+                    <p style="font-size: 0.72rem; color: var(--text-dim); margin-top: 6px;">
+                        Only the first 3 and last 4 digits are saved. The full number stays in this browser field and is discarded.
+                    </p>
+                </div>
+            </div>
+            <div class="modal-buttons" style="display:flex; gap:12px; margin-top:24px">
+                <button class="btn btn-secondary" style="margin-top:0" onclick="closeModals()">Cancel</button>
+                <button class="btn" id="cardModalBtn" onclick="saveCard()">Add Card</button>
             </div>
         </div>
     </div>
@@ -1484,6 +1643,15 @@
         let currentListId = null;
         let currentListCache = null;
         let editingItemId = null;
+        let editingCardId = null;
+        let cardsCache = [];
+        let fxRate = null;
+        try {
+            fxRate = JSON.parse(localStorage.getItem('bazarlist_fx') || 'null');
+            if (fxRate && !(fxRate.rate > 0)) fxRate = null;
+        } catch (e) {
+            fxRate = null;
+        }
 
         // Grouping & Pagination State
         let currentMonth = '';
@@ -1558,6 +1726,42 @@
             }
         }
 
+        async function loadFxRate() {
+            if (!token) return;
+            const cached = fxRate;
+            if (cached && cached.fetched_at && Date.now() - cached.fetched_at < 3600000 && !cached.stale) return;
+            try {
+                const response = await apiFetch(`${API_BASE}/fx/usd-bdt`);
+                if (response && response.ok) {
+                    const data = await response.json();
+                    fxRate = { ...data, fetched_at: Date.now() };
+                    localStorage.setItem('bazarlist_fx', JSON.stringify(fxRate));
+                } else if (cached) {
+                    fxRate = { ...cached, stale: true };
+                }
+            } catch (e) {
+                if (cached) fxRate = { ...cached, stale: true };
+            }
+        }
+
+        function formatMoney(amount, currency = 'BDT', options = {}) {
+            const value = Number(amount) || 0;
+            const formatted = value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (currency !== 'USD') return `৳${formatted}`;
+            const primary = `$${formatted}`;
+            if (options.compact || !fxRate || !(fxRate.rate > 0)) return primary;
+            const converted = (value * fxRate.rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return `${primary} (~৳${converted})`;
+        }
+
+        function currentCurrency() {
+            return (currentListCache && currentListCache.currency) || 'BDT';
+        }
+
+        function toBDT(amount, currency) {
+            return currency === 'USD' && fxRate ? amount * fxRate.rate : amount;
+        }
+
         // Check authentication on load
         document.addEventListener('DOMContentLoaded', () => {
             if (window.syncEngine) {
@@ -1566,8 +1770,11 @@
                     if (currentListId) {
                         loadListDetails(currentListId);
                     } else if (token) {
+                        const cardsView = document.getElementById('cardsSubView');
                         const isSummary = !document.getElementById('summarySubView').classList.contains('hidden');
-                        if (isSummary) {
+                        if (cardsView && !cardsView.classList.contains('hidden')) {
+                            loadCards();
+                        } else if (isSummary) {
                             loadSummaryData();
                         } else {
                             loadLists();
@@ -1577,7 +1784,7 @@
             }
 
             if (token) {
-                showSummaryPage();
+                loadFxRate().then(() => showSummaryPage());
             } else {
                 showLoginPage();
             }
@@ -1616,6 +1823,7 @@
                     currentUser = data.user || {};
                     localStorage.setItem('token', token);
                     localStorage.setItem('user', JSON.stringify(currentUser));
+                    await loadFxRate();
                     showSummaryPage();
                     if (window.syncEngine) window.syncEngine.sync();
                 } else {
@@ -1665,6 +1873,7 @@
                     currentUser = data.user || {};
                     localStorage.setItem('token', token);
                     localStorage.setItem('user', JSON.stringify(currentUser));
+                    await loadFxRate();
                     showSummaryPage();
                     if (window.syncEngine) window.syncEngine.sync();
                 } else {
@@ -1709,6 +1918,7 @@
             document.getElementById('listsPage').classList.add('hidden');
             document.getElementById('listPage').classList.add('hidden');
             document.getElementById('addListBtn').classList.add('hidden');
+            document.getElementById('addCardBtn').classList.add('hidden');
             document.getElementById('addItemBtn').classList.add('hidden');
             document.getElementById('bottomNav').classList.add('hidden');
         }
@@ -1719,12 +1929,14 @@
             document.getElementById('listsPage').classList.remove('hidden');
             document.getElementById('listPage').classList.add('hidden');
             document.getElementById('addListBtn').classList.remove('hidden');
+            document.getElementById('addCardBtn').classList.add('hidden');
             document.getElementById('addItemBtn').classList.add('hidden');
             document.getElementById('bottomNav').classList.remove('hidden');
 
             // Sub-view toggle
             document.getElementById('listsSubView').classList.remove('hidden');
             document.getElementById('summarySubView').classList.add('hidden');
+            document.getElementById('cardsSubView').classList.add('hidden');
 
             document.getElementById('usernameDisplay').textContent = currentUser.name || currentUser.email || 'User';
             loadLists(currentMonth);
@@ -1738,16 +1950,38 @@
             document.getElementById('listsPage').classList.remove('hidden');
             document.getElementById('listPage').classList.add('hidden');
             document.getElementById('addListBtn').classList.add('hidden');
+            document.getElementById('addCardBtn').classList.add('hidden');
             document.getElementById('addItemBtn').classList.add('hidden');
             document.getElementById('bottomNav').classList.remove('hidden');
 
             // Sub-view toggle
             document.getElementById('listsSubView').classList.add('hidden');
             document.getElementById('summarySubView').classList.remove('hidden');
+            document.getElementById('cardsSubView').classList.add('hidden');
 
             document.getElementById('usernameDisplay').textContent = currentUser.name || currentUser.email || 'User';
             updateNavActive('summary');
             loadSummaryData(currentMonth);
+            lucide.createIcons();
+        }
+
+        function showCardsPage() {
+            if (window.liveClient) window.liveClient.disconnect();
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('listsPage').classList.remove('hidden');
+            document.getElementById('listPage').classList.add('hidden');
+            document.getElementById('addListBtn').classList.add('hidden');
+            document.getElementById('addCardBtn').classList.remove('hidden');
+            document.getElementById('addItemBtn').classList.add('hidden');
+            document.getElementById('bottomNav').classList.remove('hidden');
+
+            document.getElementById('listsSubView').classList.add('hidden');
+            document.getElementById('summarySubView').classList.add('hidden');
+            document.getElementById('cardsSubView').classList.remove('hidden');
+
+            document.getElementById('usernameDisplay').textContent = currentUser.name || currentUser.email || 'User';
+            updateNavActive('cards');
+            loadCards();
             lucide.createIcons();
         }
 
@@ -1757,6 +1991,7 @@
             document.getElementById('listsPage').classList.add('hidden');
             document.getElementById('listPage').classList.remove('hidden');
             document.getElementById('addListBtn').classList.add('hidden');
+            document.getElementById('addCardBtn').classList.add('hidden');
             document.getElementById('addItemBtn').classList.remove('hidden');
             document.getElementById('bottomNav').classList.add('hidden');
             loadListDetails(listId);
@@ -1774,6 +2009,8 @@
                 document.querySelector('.nav-item:nth-child(1)').classList.add('active');
             } else if (type === 'summary') {
                 document.querySelector('.nav-item:nth-child(2)').classList.add('active');
+            } else if (type === 'cards') {
+                document.querySelector('.nav-item:nth-child(3)').classList.add('active');
             }
         }
 
@@ -1999,7 +2236,8 @@
                             <div class="list-info">
                                 <span><i data-lucide="calendar" size="12" style="display:inline; vertical-align:middle; margin-right:4px"></i>${dateStr}</span>
                                 <span><i data-lucide="package" size="12" style="display:inline; vertical-align:middle; margin-right:4px"></i>${itemsCount} items</span>
-                                <span style="font-weight:700; color:var(--primary)">৳${listTotal.toFixed(2)}</span>
+                                <span style="font-weight:700; color:var(--primary)">${formatMoney(listTotal, list.currency || 'BDT', { compact: true })}</span>
+                                <span class="filter-count-badge" style="color: var(--primary);">${list.currency === 'USD' ? 'USD $' : 'BDT ৳'}</span>
                             </div>
                         </div>
                         <div class="card-actions">
@@ -2059,17 +2297,21 @@
         function renderSummaryView(month, lists = []) {
             const formattedMonth = formatMonth(month);
 
-            // Calculations
+            // Calculations: normalize every amount to BDT so mixed currencies can be compared
             let totalAmount = 0;
+            let hasUSD = false;
             const allItems = [];
 
             lists.forEach(l => {
+                const currency = l.currency || 'BDT';
+                if (currency === 'USD') hasUSD = true;
                 const listItems = l.items || [];
                 listItems.forEach(item => {
                     const p = item.price || 0;
-                    totalAmount += p;
+                    totalAmount += toBDT(p, currency);
                     allItems.push({
                         ...item,
+                        currency,
                         listName: l.name || 'List',
                         listDate: l.date
                     });
@@ -2081,7 +2323,15 @@
 
             // Update Hero Card
             const heroTotal = document.getElementById('summaryHeroTotal');
-            if (heroTotal) heroTotal.textContent = `৳${totalAmount.toFixed(2)}`;
+            if (heroTotal) heroTotal.textContent = formatMoney(totalAmount, 'BDT');
+            const fxNote = document.getElementById('fxNote');
+            if (fxNote) {
+                fxNote.textContent = hasUSD
+                    ? (fxRate && fxRate.rate > 0
+                        ? `Indicative rate: 1 USD = ৳${fxRate.rate.toFixed(2)}${fxRate.stale ? ' (stale)' : ''}`
+                        : 'USD amounts shown at their original value; rate unavailable')
+                    : '';
+            }
 
             const heroMonth = document.getElementById('summaryHeroMonth');
             if (heroMonth) heroMonth.textContent = formattedMonth;
@@ -2097,7 +2347,7 @@
             if (tripsSubEl) tripsSubEl.textContent = listsCount === 1 ? '1 list created' : `${listsCount} lists created`;
 
             const avgTripEl = document.getElementById('summaryAvgTrip');
-            if (avgTripEl) avgTripEl.textContent = `৳${avgPerTrip.toFixed(2)}`;
+            if (avgTripEl) avgTripEl.textContent = formatMoney(avgPerTrip, 'BDT');
 
             const tripsBadge = document.getElementById('summaryTripsBadge');
             if (tripsBadge) tripsBadge.textContent = `${listsCount} lists`;
@@ -2118,7 +2368,7 @@
                             ? listDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
                             : list.date;
 
-                        const tripTotal = (list.items || []).reduce((s, i) => s + (i.price || 0), 0);
+                        const tripTotal = (list.items || []).reduce((s, i) => s + toBDT(i.price || 0, list.currency || 'BDT'), 0);
                         const tripPercent = totalAmount > 0 ? Math.min(100, Math.round((tripTotal / totalAmount) * 100)) : 0;
                         const itemsCount = list.items ? list.items.length : 0;
 
@@ -2126,7 +2376,7 @@
                             <div class="trip-breakdown-row" onclick="showListPage('${list.id}')">
                                 <div class="trip-row-top">
                                     <span class="trip-row-name">${escapeHtml(list.name || 'Shopping List')}</span>
-                                    <span class="trip-row-price">৳${tripTotal.toFixed(2)}</span>
+                                    <span class="trip-row-price">${formatMoney(tripTotal, 'BDT')}</span>
                                 </div>
                                 <div class="progress-bar-container" style="margin: 4px 0 6px 0; height: 4px;">
                                     <div class="progress-bar-fill" style="width: ${tripPercent}%; background: var(--primary);"></div>
@@ -2144,7 +2394,7 @@
             // Render Top Expenses Breakdown
             const topItemsContainer = document.getElementById('summaryTopItemsList');
             if (topItemsContainer) {
-                allItems.sort((a, b) => (b.price || 0) - (a.price || 0));
+                allItems.sort((a, b) => toBDT(b.price || 0, b.currency) - toBDT(a.price || 0, a.currency));
                 const top5 = allItems.slice(0, 5);
 
                 if (top5.length === 0) {
@@ -2162,11 +2412,11 @@
                                 </div>
                                 <div>
                                     <div style="font-weight: 600; font-size: 0.875rem; color: var(--text-main);">${escapeHtml(item.name)}</div>
-                                    <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 2px;">${escapeHtml(item.listName)}</div>
+                                    <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 2px;">${escapeHtml(item.listName)}${item.currency === 'USD' ? ' · ' + formatMoney(item.price, 'USD', { compact: true }) : ''}</div>
                                 </div>
                             </div>
                             <div style="text-align: right; flex-shrink: 0;">
-                                <div style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">৳${(item.price || 0).toFixed(2)}</div>
+                                <div style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">${formatMoney(toBDT(item.price || 0, item.currency), 'BDT')}</div>
                             </div>
                         </div>
                     `).join('');
@@ -2208,6 +2458,7 @@
                         : cachedList.date;
                     document.getElementById('listTitle').textContent = cachedList.name ? `${cachedList.name} (${dateStr})` : dateStr;
                     displayItems(cachedList.items || []);
+                    loadListCardOptions();
                 } else if (!container.hasChildNodes() || container.innerHTML === '') {
                     container.innerHTML = '<div class="loading">Loading</div>';
                 }
@@ -2230,6 +2481,7 @@
                             : list.date;
                         document.getElementById('listTitle').textContent = list.name ? `${list.name} (${dateStr})` : dateStr;
                         displayItems(list.items || []);
+                        loadListCardOptions();
                     }
                 } catch (error) {
                     console.warn('Could not fetch list details from server, using local data.');
@@ -2261,7 +2513,7 @@
                         ${escapeHtml(item.name)}
                         ${isTemp ? '<span class="pending-sync-badge">⏳</span>' : ''}
                     </div>
-                    <div class="item-val">৳${(item.price || 0).toFixed(2)}</div>
+                    <div class="item-val">${formatMoney(item.price, currentCurrency(), { compact: true })}</div>
                     <div class="item-actions-row">
                         <button class="icon-btn" style="color:var(--text-dim)" onclick="event.stopPropagation(); editItem('${item.id}')" title="Edit Item">
                             <i data-lucide="edit-3" size="16"></i>
@@ -2277,7 +2529,7 @@
                         <div class="total-label">Total</div>
                         <div class="total-count">${items.length} items</div>
                     </div>
-                    <div class="total-amount">৳${total.toFixed(2)}</div>
+                    <div class="total-amount">${formatMoney(total, currentCurrency())}</div>
                 </div>
             `;
             lucide.createIcons();
@@ -2448,6 +2700,275 @@
             }
         }
 
+        function cardDigits(value) {
+            return (value || '').replace(/\D/g, '');
+        }
+
+        function detectCardBrand(digits) {
+            if (/^4/.test(digits)) return 'visa';
+            if (/^3[47]/.test(digits)) return 'amex';
+            if (/^(5[1-5]|2(2[2-9]|[3-6][0-9]|7[01]|720))/.test(digits)) return 'mastercard';
+            return 'other';
+        }
+
+        function cardBrandMarkup(brand) {
+            if (brand === 'visa') return '<span class="card-brand visa" title="Visa">VISA</span>';
+            if (brand === 'mastercard') return '<span class="card-brand mastercard" title="Mastercard"><i></i><i></i></span>';
+            if (brand === 'amex') return '<span class="card-brand amex" title="American Express">AMEX</span>';
+            return '<span class="card-brand other" title="Card">CARD</span>';
+        }
+
+        function updateCardBrandPreview() {
+            const preview = document.getElementById('cardBrandPreview');
+            if (!preview) return;
+            const input = document.getElementById('cardNumber');
+            const digits = cardDigits(input ? input.value : '');
+            preview.innerHTML = digits ? cardBrandMarkup(detectCardBrand(digits)) : '';
+        }
+
+        function maskedCardLabel(card) {
+            const prefix = card.prefix3 || '•••';
+            const last4 = card.last4 || '••••';
+            return `${prefix} •••••• ${last4}`;
+        }
+
+        async function loadCards() {
+            const container = document.getElementById('cardsContainer');
+            try {
+                const cached = await window.appDB.getCards(currentUser.id);
+                cardsCache = cached || [];
+                displayCards(cardsCache);
+            } catch (err) {
+                console.warn('IndexedDB read cards error:', err);
+            }
+            if (navigator.onLine && token) {
+                try {
+                    const response = await apiFetch(`${API_BASE}/cards`);
+                    if (response && response.ok) {
+                        cardsCache = await response.json();
+                        await window.appDB.saveCards(cardsCache, currentUser.id);
+                        displayCards(cardsCache);
+                    }
+                } catch (err) {
+                    console.warn('Could not refresh cards from server:', err);
+                }
+            }
+        }
+
+        function displayCards(cards = []) {
+            const container = document.getElementById('cardsContainer');
+            if (!container) return;
+            const badge = document.getElementById('cardsCountBadge');
+            if (badge) badge.textContent = `${cards.length} ${cards.length === 1 ? 'card' : 'cards'}`;
+
+            if (cards.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-view">
+                        <i data-lucide="credit-card" size="48"></i>
+                        <p>No payment cards yet</p>
+                        <p style="font-size: 0.8rem; margin-top: 8px;">Tap + to add a card</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = cards.map(card => {
+                const isTemp = typeof card.id === 'string' && card.id.startsWith('temp_');
+                return `
+                    <div class="list-card">
+                        ${cardBrandMarkup(card.brand)}
+                        <div class="list-card-content">
+                            <div class="list-title">
+                                ${escapeHtml(card.name || 'Payment Card')}
+                                ${isTemp ? '<span class="pending-sync-badge">⏳</span>' : ''}
+                            </div>
+                            <div class="list-info">
+                                <span>${escapeHtml(maskedCardLabel(card))}</span>
+                                <span>Select a currency when attaching to a list</span>
+                            </div>
+                        </div>
+                        <div class="item-actions-row">
+                            <button class="icon-btn" onclick="showEditCardModal('${card.id}')" title="Edit Card">
+                                <i data-lucide="edit-3" size="16"></i>
+                            </button>
+                            <button class="icon-btn" onclick="deleteCard('${card.id}')" title="Delete Card">
+                                <i data-lucide="trash-2" size="16"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function showAddCardModal() {
+            editingCardId = null;
+            document.getElementById('cardModalTitle').textContent = 'Add Payment Card';
+            document.getElementById('cardModalBtn').textContent = 'Add Card';
+            document.getElementById('cardName').value = '';
+            document.getElementById('cardNumber').value = '';
+            document.getElementById('cardNumber').placeholder = '4111 1111 1111 4242';
+            document.getElementById('cardBrandPreview').innerHTML = '';
+            document.getElementById('addCardModal').classList.add('show');
+            document.getElementById('cardName').focus();
+        }
+
+        function showEditCardModal(cardId) {
+            const card = cardsCache.find(c => String(c.id) === String(cardId));
+            if (!card) return;
+            editingCardId = cardId;
+            document.getElementById('cardModalTitle').textContent = 'Edit Payment Card';
+            document.getElementById('cardModalBtn').textContent = 'Save Card';
+            document.getElementById('cardName').value = card.name || '';
+            document.getElementById('cardNumber').value = '';
+            document.getElementById('cardNumber').placeholder = card.last4 ? `Saved: ${maskedCardLabel(card)} · enter a new number to replace` : '4111 1111 1111 4242';
+            document.getElementById('cardBrandPreview').innerHTML = card.brand ? cardBrandMarkup(card.brand) : '';
+            document.getElementById('addCardModal').classList.add('show');
+        }
+
+        async function saveCard() {
+            const nameInput = document.getElementById('cardName');
+            const numberInput = document.getElementById('cardNumber');
+            const name = nameInput.value.trim();
+            const digits = cardDigits(numberInput.value);
+            const existing = editingCardId ? cardsCache.find(c => String(c.id) === String(editingCardId)) : null;
+
+            if (!name) {
+                showToast('Card name is required');
+                return;
+            }
+            if (!digits && !existing) {
+                showToast('Card number is required');
+                return;
+            }
+
+            let prefix3 = existing ? existing.prefix3 || '' : '';
+            let last4 = existing ? existing.last4 || '' : '';
+            let brand = existing ? existing.brand || 'other' : 'other';
+            if (digits) {
+                brand = detectCardBrand(digits);
+                const validLength = brand === 'amex' ? digits.length === 15 : [13, 16, 19].includes(digits.length);
+                if (!validLength) {
+                    showToast('Check the card number length');
+                    return;
+                }
+                prefix3 = digits.slice(0, 3);
+                last4 = digits.slice(-4);
+            }
+
+            const payload = { name, prefix3, last4, brand };
+            if (existing) {
+                Object.assign(existing, payload);
+                await window.appDB.saveCard(existing, currentUser.id);
+                await window.appDB.queueOutbox('UPDATE_CARD', payload, null, null, editingCardId);
+            } else {
+                const tempId = 'temp_card_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+                cardsCache.push({ id: tempId, user_id: currentUser.id, ...payload });
+                await window.appDB.saveCard({ id: tempId, user_id: currentUser.id, ...payload }, currentUser.id);
+                await window.appDB.queueOutbox('CREATE_CARD', payload, tempId);
+            }
+
+            numberInput.value = '';
+            document.getElementById('cardBrandPreview').innerHTML = '';
+            displayCards(cardsCache);
+            closeModals();
+            if (window.syncEngine) {
+                window.syncEngine.updateStatusUI();
+                window.syncEngine.sync();
+            }
+        }
+
+        async function deleteCard(cardId) {
+            cardsCache = cardsCache.filter(c => String(c.id) !== String(cardId));
+            await window.appDB.deleteCard(cardId);
+            displayCards(cardsCache);
+            if (typeof cardId !== 'string' || !cardId.startsWith('temp_')) {
+                await window.appDB.queueOutbox('DELETE_CARD', {}, null, null, cardId);
+            }
+            if (window.syncEngine) {
+                window.syncEngine.updateStatusUI();
+                window.syncEngine.sync();
+            }
+        }
+
+        async function loadListCardOptions() {
+            const select = document.getElementById('listCardSelect');
+            if (!select) return;
+            const isOwner = !currentListCache || !currentListCache.user_id || currentListCache.user_id === currentUser.id;
+            const bar = document.getElementById('listCardBar');
+            if (bar) bar.classList.toggle('hidden', !isOwner);
+            if (!isOwner) return;
+            let cards = [];
+            try {
+                cards = await window.appDB.getCards(currentUser.id);
+            } catch (err) {
+                console.warn('IndexedDB read cards error:', err);
+            }
+            if (navigator.onLine && token) {
+                try {
+                    const response = await apiFetch(`${API_BASE}/cards`);
+                    if (response && response.ok) {
+                        cards = await response.json();
+                        await window.appDB.saveCards(cards, currentUser.id);
+                    }
+                } catch (err) {
+                    console.warn('Could not refresh cards:', err);
+                }
+            }
+            cardsCache = cards || [];
+            const selected = currentListCache && currentListCache.card_id ? String(currentListCache.card_id) : '0';
+            select.innerHTML = '<option value="0">No card</option>' + cardsCache.map(card =>
+                `<option value="${card.id}">${escapeHtml(card.name)} · ${escapeHtml(maskedCardLabel(card))}</option>`
+            ).join('');
+            select.value = cardsCache.some(c => String(c.id) === selected) ? selected : '0';
+
+            const currency = (currentListCache && currentListCache.currency) || 'BDT';
+            const radios = document.getElementsByName('purchaseCurrency');
+            for (const radio of radios) radio.checked = radio.value === currency;
+        }
+
+        function selectedPurchaseCurrency() {
+            const checked = document.querySelector('input[name="purchaseCurrency"]:checked');
+            return checked && checked.value === 'USD' ? 'USD' : 'BDT';
+        }
+
+        async function updateListCardCurrency() {
+            const select = document.getElementById('listCardSelect');
+            if (!select || !currentListCache) return;
+            if (select.value && select.value !== '0') {
+                await setListCard(select.value);
+            } else {
+                const currency = selectedPurchaseCurrency();
+                currentListCache.currency = currency;
+                await window.appDB.saveList(currentListCache);
+                displayItems(currentListCache.items || []);
+                await window.appDB.queueOutbox('SET_CARD', { card_id: 0, currency }, null, currentListId);
+                if (window.syncEngine) {
+                    window.syncEngine.updateStatusUI();
+                    window.syncEngine.sync();
+                }
+            }
+        }
+
+        async function setListCard(cardId) {
+            if (!currentListCache) return;
+            const card = cardsCache.find(c => String(c.id) === String(cardId));
+            const id = cardId && cardId !== '0' ? cardId : 0;
+            const currency = selectedPurchaseCurrency();
+
+            currentListCache.card_id = id === 0 ? null : id;
+            currentListCache.currency = currency;
+            await window.appDB.saveList(currentListCache);
+            displayItems(currentListCache.items || []);
+            await window.appDB.queueOutbox('SET_CARD', { card_id: id, currency }, null, currentListId);
+            showToast(card ? `Paid with ${card.name} · ${currency}` : `Card removed · prices in ${currency}`);
+            if (window.syncEngine) {
+                window.syncEngine.updateStatusUI();
+                window.syncEngine.sync();
+            }
+        }
+
         // UI Helpers
         function showAddListModal() {
             document.getElementById('addListModal').classList.add('show');
@@ -2469,6 +2990,7 @@
         function closeModals() {
             document.getElementById('addListModal').classList.remove('show');
             document.getElementById('addItemModal').classList.remove('show');
+            document.getElementById('addCardModal').classList.remove('show');
             hideShareModal();
         }
 
@@ -2899,7 +3421,7 @@
                             const totalSection = document.querySelector('.total-section');
                             if (totalSection) {
                                 const totalAmtEl = totalSection.querySelector('.total-amount');
-                                if (totalAmtEl) totalAmtEl.textContent = `৳${total.toFixed(2)}`;
+                                if (totalAmtEl) totalAmtEl.textContent = formatMoney(total, currentCurrency());
                                 const totalCountEl = totalSection.querySelector('.total-count');
                                 if (totalCountEl) totalCountEl.textContent = `${currentListCache.items.length} items`;
                             }
@@ -2989,7 +3511,7 @@
                                 <td style="padding: 12px 0; font-size: 14px;">
                                     ${escapeHtml(item.name)}
                                 </td>
-                                <td style="padding: 12px 0; font-size: 14px; text-align: right; font-weight: 600;">৳${(item.price || 0).toFixed(2)}</td>
+                                <td style="padding: 12px 0; font-size: 14px; text-align: right; font-weight: 600;">${formatMoney(item.price, currentListCache.currency || 'BDT', { compact: true })}</td>
                             </tr>
                         `).join('')}
                     </tbody>
@@ -2997,7 +3519,7 @@
 
                 <div style="background: #faf9f4; padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-weight: 700; color: #64748b; font-size: 12px; text-transform: uppercase;">Total Amount</span>
-                    <span style="font-size: 20px; font-weight: 800; color: var(--primary);">৳${total.toFixed(2)}</span>
+                    <span style="font-size: 20px; font-weight: 800; color: var(--primary);">${formatMoney(total, currentListCache.currency || 'BDT')}</span>
                 </div>
 
                 <div style="margin-top: 30px; text-align: center; color: #9ca3af; font-size: 10px;">

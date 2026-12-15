@@ -251,11 +251,28 @@ CREATE TABLE shopping_lists (
     user_id INT UNSIGNED NOT NULL,
     name VARCHAR(100) NOT NULL,
     date DATE NOT NULL,
+    currency CHAR(3) NOT NULL DEFAULT 'BDT',
+    card_id INT UNSIGNED NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id),
     INDEX idx_user_id (user_id),
     INDEX idx_date (date)
+);
+```
+
+### Payment Cards Table
+```sql
+CREATE TABLE payment_cards (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    prefix3 CHAR(3) NULL,
+    last4 CHAR(4) NULL,
+    brand VARCHAR(16) NOT NULL DEFAULT 'other',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_user_id (user_id)
 );
 ```
 

@@ -45,7 +45,7 @@ func NewMySQLStorage(config DatabaseConfig) (*MySQLStorage, error) {
 	}
 
 	// Auto-migrate tables
-	if err := db.AutoMigrate(&models.User{}, &models.ShoppingList{}, &models.Item{}, &models.ListMember{}, &models.ListActivity{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.ShoppingList{}, &models.Item{}, &models.ListMember{}, &models.ListActivity{}, &models.PaymentCard{}); err != nil {
 		return nil, fmt.Errorf("failed to migrate database: %w", err)
 	}
 
@@ -103,7 +103,15 @@ func (s *MySQLStorage) GetUserByEmail(email string) (*models.User, error) {
 
 // Shopping List Operations
 func (s *MySQLStorage) CreateList(list *models.ShoppingList) error {
+	if list.Currency == "" {
+		list.Currency = models.CurrencyBDT
+	}
 	return s.db.Create(list).Error
+}
+
+func (s *MySQLStorage) SetListCard(listID uint, cardID *uint, currency string) error {
+	return s.db.Model(&models.ShoppingList{}).Where("id = ?", listID).
+		Updates(map[string]interface{}{"card_id": cardID, "currency": currency}).Error
 }
 
 func (s *MySQLStorage) GetListByID(id uint) (*models.ShoppingList, error) {
@@ -186,7 +194,7 @@ func (s *MySQLStorage) GetLatestMonth(userID uint) (int, int, error) {
 // GetMonthTotal calculates the total sum of all item prices for a specific month
 func (s *MySQLStorage) GetMonthTotal(userID uint, year, month int) (float64, error) {
 	var total float64
-	
+
 	whereClause := "(shopping_lists.user_id = ? OR shopping_lists.id IN (SELECT list_id FROM list_members WHERE user_id = ?)) AND YEAR(shopping_lists.date) = ? AND MONTH(shopping_lists.date) = ?"
 	if isSQLite(s.db) {
 		whereClause = "(shopping_lists.user_id = ? OR shopping_lists.id IN (SELECT list_id FROM list_members WHERE user_id = ?)) AND strftime('%Y-%m', shopping_lists.date) = ?"
@@ -197,21 +205,21 @@ func (s *MySQLStorage) GetMonthTotal(userID uint, year, month int) (float64, err
 			Scan(&total).Error
 		return total, err
 	}
-	
+
 	// Join items and shopping_lists to sum prices by user and month
 	err := s.db.Table("items").
 		Joins("JOIN shopping_lists ON items.list_id = shopping_lists.id").
 		Where(whereClause, userID, userID, year, month).
 		Select("COALESCE(SUM(items.price), 0)").
 		Scan(&total).Error
-	
+
 	return total, err
 }
 
 // GetAvailableMonths returns a list of "YYYY-MM" strings for all months with data
 func (s *MySQLStorage) GetAvailableMonths(userID uint) ([]string, error) {
 	months := []string{}
-	
+
 	selectClause := "DISTINCT DATE_FORMAT(date, '%Y-%m') as month_str"
 	if isSQLite(s.db) {
 		selectClause = "DISTINCT strftime('%Y-%m', date) as month_str"
@@ -223,7 +231,7 @@ func (s *MySQLStorage) GetAvailableMonths(userID uint) ([]string, error) {
 		Where("user_id = ? OR id IN (SELECT list_id FROM list_members WHERE user_id = ?)", userID, userID).
 		Order("month_str DESC").
 		Pluck("month_str", &months).Error
-	
+
 	if err != nil {
 		return []string{}, err
 	}
@@ -336,6 +344,37 @@ func (s *MySQLStorage) UpdateItem(item *models.Item) error {
 
 func (s *MySQLStorage) DeleteItem(id uint) error {
 	return s.db.Delete(&models.Item{}, id).Error
+}
+
+// Payment Card Operations
+func (s *MySQLStorage) GetCardsByUserID(userID uint) ([]models.PaymentCard, error) {
+	var cards []models.PaymentCard
+	err := s.db.Where("user_id = ?", userID).Order("created_at DESC, id DESC").Find(&cards).Error
+	return cards, err
+}
+
+func (s *MySQLStorage) GetCardByID(id uint) (*models.PaymentCard, error) {
+	var card models.PaymentCard
+	if err := s.db.First(&card, id).Error; err != nil {
+		return nil, err
+	}
+	return &card, nil
+}
+
+func (s *MySQLStorage) CreateCard(card *models.PaymentCard) error {
+	return s.db.Create(card).Error
+}
+
+func (s *MySQLStorage) UpdateCard(card *models.PaymentCard) error {
+	return s.db.Save(card).Error
+}
+
+func (s *MySQLStorage) DeleteCard(id uint) error {
+	if err := s.db.Model(&models.ShoppingList{}).Where("card_id = ?", id).
+		Updates(map[string]interface{}{"card_id": nil, "currency": models.CurrencyBDT}).Error; err != nil {
+		return err
+	}
+	return s.db.Delete(&models.PaymentCard{}, id).Error
 }
 
 // Close closes the database connection

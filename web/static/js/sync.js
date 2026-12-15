@@ -232,6 +232,95 @@ class SyncEngine {
               break;
             }
 
+            case 'CREATE_CARD': {
+              const res = await fetch('/api/cards', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(entry.payload)
+              });
+
+              if (res.ok) {
+                responseData = await res.json();
+                if (entry.temp_id && responseData.id) {
+                  this.tempIdMap.set(entry.temp_id, responseData.id);
+                  await window.appDB.deleteCard(entry.temp_id);
+                }
+                await window.appDB.saveCard(responseData);
+                success = true;
+              } else if (res.status === 401) {
+                this.handleAuthError();
+                return;
+              }
+              break;
+            }
+
+            case 'UPDATE_CARD': {
+              let cardId = entry.target_item_id;
+              if (this.tempIdMap.has(cardId)) cardId = this.tempIdMap.get(cardId);
+              const res = await fetch(`/api/cards/${cardId}`, {
+                method: 'PUT',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(entry.payload)
+              });
+
+              if (res.ok) {
+                responseData = await res.json();
+                await window.appDB.saveCard(responseData);
+                success = true;
+              } else if (res.status === 404) {
+                success = true;
+              } else if (res.status === 401) {
+                this.handleAuthError();
+                return;
+              }
+              break;
+            }
+
+            case 'DELETE_CARD': {
+              let cardId = entry.target_item_id;
+              if (this.tempIdMap.has(cardId)) cardId = this.tempIdMap.get(cardId);
+              const res = await fetch(`/api/cards/${cardId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+              });
+
+              if (res.ok || res.status === 404) {
+                await window.appDB.deleteCard(entry.target_item_id);
+                success = true;
+              } else if (res.status === 401) {
+                this.handleAuthError();
+                return;
+              }
+              break;
+            }
+
+            case 'SET_CARD': {
+              let cardId = entry.payload.card_id;
+              if (this.tempIdMap.has(cardId)) cardId = this.tempIdMap.get(cardId);
+              const res = await fetch(`/api/lists/${targetListId}/card`, {
+                method: 'PUT',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ card_id: cardId || 0 })
+              });
+
+              if (res.ok || res.status === 404) {
+                success = true;
+              } else if (res.status === 401) {
+                this.handleAuthError();
+                return;
+              }
+              break;
+            }
+
             default:
               success = true;
           }

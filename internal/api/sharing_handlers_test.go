@@ -48,6 +48,7 @@ func setupTestEnvironment(t *testing.T) *testEnv {
 		&models.Item{},
 		&models.ListMember{},
 		&models.ListActivity{},
+		&models.PaymentCard{},
 	)
 	if err != nil {
 		t.Fatalf("failed to auto-migrate schema: %v", err)
@@ -57,6 +58,7 @@ func setupTestEnvironment(t *testing.T) *testEnv {
 	hub := live.NewHub()
 	sharingHandler := api.NewSharingHandler(store, hub)
 	listHandler := api.NewListHandler(store, hub)
+	cardHandler := api.NewCardHandler(store)
 	authHandler := api.NewAuthHandler(store)
 	authMgr := auth.NewAuthManager()
 
@@ -82,6 +84,12 @@ func setupTestEnvironment(t *testing.T) *testEnv {
 	apiRouter.HandleFunc("/lists/{id}", listHandler.GetList).Methods("GET")
 	apiRouter.HandleFunc("/lists/{id}", listHandler.UpdateList).Methods("PUT", "PATCH")
 	apiRouter.HandleFunc("/lists/{id}", listHandler.DeleteList).Methods("DELETE")
+	apiRouter.HandleFunc("/lists/{id}/card", listHandler.SetListCard).Methods("PUT")
+
+	apiRouter.HandleFunc("/cards", cardHandler.GetCards).Methods("GET")
+	apiRouter.HandleFunc("/cards", cardHandler.CreateCard).Methods("POST")
+	apiRouter.HandleFunc("/cards/{id}", cardHandler.UpdateCard).Methods("PUT", "PATCH")
+	apiRouter.HandleFunc("/cards/{id}", cardHandler.DeleteCard).Methods("DELETE")
 
 	apiRouter.HandleFunc("/lists/{id}/items", listHandler.GetItems).Methods("GET")
 	apiRouter.HandleFunc("/lists/{id}/items", listHandler.CreateItem).Methods("POST")

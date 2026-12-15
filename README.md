@@ -24,6 +24,9 @@ A modern, full-featured web application and RESTful API built in Go (Golang) for
   - Add items with name and price tags
   - Real-time updates across devices when items are added or changed
   - Automatic calculation of total cost per list and aggregated monthly expenditure
+- **💳 Payment Cards & Currency**
+  - Private cards with USD $ or BDT ৳ currency, attachable to a whole shopping trip
+  - Live USD→BDT reference rate with server-side caching and offline fallback
 - **🎨 Modern Responsive Web UI**
   - Fast Single Page Application (SPA) frontend served directly by the backend
   - Clean desktop & mobile-friendly design
@@ -236,6 +239,7 @@ Authorization: Bearer <your_jwt_token>
 | `POST` | `/api/lists/{id}/items` | Add a new item to a list |
 | `PUT` / `PATCH` | `/api/lists/{id}/items/{itemId}` | Update item name or price |
 | `DELETE` | `/api/lists/{id}/items/{itemId}` | Delete an item from a list |
+| `PUT` | `/api/lists/{id}/card` | Attach the owner's card with the purchase currency (`card_id: 0` detaches) |
 
 #### Create Item Request Body
 ```json
@@ -244,6 +248,16 @@ Authorization: Bearer <your_jwt_token>
   "price": 160.00
 }
 ```
+
+### 💳 Payment Cards & Rates
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/cards` | List your payment cards |
+| `POST` | `/api/cards` | Add a card (`name`, `prefix3`, `last4`, `brand`) — the browser never sends the full number; currency is chosen when attaching |
+| `PUT` / `PATCH` | `/api/cards/{id}` | Update a card you own |
+| `DELETE` | `/api/cards/{id}` | Delete a card and detach it from lists |
+| `GET` | `/api/fx/usd-bdt` | Cached indicative USD→BDT rate (503 if unavailable) |
 
 ---
 

@@ -199,6 +199,70 @@ func (h *ListHandler) CreateList(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusCreated, createdList)
 }
 
+// SetListCard attaches the owner's payment card (or detaches it with card_id 0)
+func (h *ListHandler) SetListCard(w http.ResponseWriter, r *http.Request) {
+	userID := GetUserID(r)
+	if userID == 0 {
+		respondError(w, http.StatusUnauthorized, "Unauthorized")
+		return
+	}
+
+	vars := mux.Vars(r)
+	listID, err := parseID(vars["id"])
+	if err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid list ID")
+		return
+	}
+
+	isOwner, err := h.storage.IsListOwner(userID, listID)
+	if err != nil || !isOwner {
+		respondError(w, http.StatusForbidden, "Access denied")
+		return
+	}
+
+	var req models.SetListCardRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid request body")
+		return
+	}
+
+	currency := req.Currency
+	if currency == "" {
+		currency = models.CurrencyBDT
+	}
+	if currency != models.CurrencyUSD && currency != models.CurrencyBDT {
+		respondError(w, http.StatusBadRequest, "Currency must be USD or BDT")
+		return
+	}
+
+	var cardID *uint
+	if req.CardID != 0 {
+		card, err := h.storage.GetCardByID(req.CardID)
+		if err != nil {
+			respondError(w, http.StatusNotFound, "Card not found")
+			return
+		}
+		if card.UserID != userID {
+			respondError(w, http.StatusForbidden, "Access denied")
+			return
+		}
+		id := card.ID
+		cardID = &id
+	}
+
+	if err := h.storage.SetListCard(listID, cardID, currency); err != nil {
+		respondError(w, http.StatusInternalServerError, "Failed to attach card")
+		return
+	}
+
+	list, err := h.storage.GetListByID(listID)
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, "Failed to load list")
+		return
+	}
+	respondJSON(w, http.StatusOK, list)
+}
+
 // UpdateList updates a shopping list
 func (h *ListHandler) UpdateList(w http.ResponseWriter, r *http.Request) {
 	userID := GetUserID(r)

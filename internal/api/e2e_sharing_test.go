@@ -40,6 +40,7 @@ func TestEndToEndMultiDeviceLiveSync(t *testing.T) {
 		&models.Item{},
 		&models.ListMember{},
 		&models.ListActivity{},
+		&models.PaymentCard{},
 	)
 	if err != nil {
 		t.Fatalf("failed to auto-migrate database: %v", err)
