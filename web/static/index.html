@@ -31,9 +31,9 @@
 <!-- Image Generation -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- PWA Offline DB & Sync Engine -->
-<script src="/js/db.js"></script>
-<script src="/js/sync.js"></script>
-<script src="/js/live.js"></script>
+<script src="/js/db.js?v=15"></script>
+<script src="/js/sync.js?v=15"></script>
+<script src="/js/live.js?v=15"></script>
 <style>
     :root {
         --primary: #1f6f4f;
@@ -2828,6 +2828,10 @@
         }
 
         async function saveCard() {
+            if (typeof window.appDB.saveCard !== 'function') {
+                showToast('Offline storage is outdated. Reload the app to update it.');
+                return;
+            }
             const nameInput = document.getElementById('cardName');
             const numberInput = document.getElementById('cardNumber');
             const name = nameInput.value.trim();

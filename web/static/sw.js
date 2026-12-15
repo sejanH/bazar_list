@@ -1,11 +1,14 @@
 // Service Worker for Bazar List PWA
-const CACHE_NAME = 'bazarlist-shell-v14';
+const CACHE_NAME = 'bazarlist-shell-v15';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/js/db.js',
   '/js/sync.js',
+  '/js/db.js?v=15',
+  '/js/sync.js?v=15',
+  '/js/live.js?v=15',
   '/icons/icon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
