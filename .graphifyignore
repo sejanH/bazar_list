@@ -1,0 +1,53 @@
+# Repository metadata
+.git/
+
+# Generated and compiled output
+build/
+bin/
+dist/
+graphify-out/
+
+# Dependencies and caches
+vendor/
+.cache/
+tmp/
+temp/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local and runtime data
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.json.bak
+configs/*.local.yaml
+configs/*.local.json
+
+# Go build and coverage artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+*.coverprofile
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Legacy and generated source copies
+cmd/cli.old/
+internal/handlers.old/
+internal/service/*.go.old
