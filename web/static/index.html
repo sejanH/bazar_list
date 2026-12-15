@@ -7,7 +7,7 @@
     content="Manage your grocery shopping efficiently with Bazar List. Create, track, and manage your bazar expenses with a premium mobile-first experience.">
 <meta name="keywords" content="shopping list, bazar list, grocery manager, expense tracker, shopping companion">
 <meta name="author" content="Bazar List Team">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#1f6f4f">
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website">
@@ -21,14 +21,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BazarList">
-<link rel="apple-touch-icon" href="/icons/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 
 <!-- Favicon -->
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
-<!-- Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <!-- Icons -->
 <script src="https://unpkg.com/lucide@latest"></script>
 <!-- Image Generation -->
@@ -39,24 +36,25 @@
 <script src="/js/live.js"></script>
 <style>
     :root {
-        --primary: #4f46e5;
-        --primary-light: #818cf8;
-        --primary-dark: #3730a3;
-        --accent-emerald: #10b981;
-        --accent-amber: #f59e0b;
-        --accent-rose: #ec4899;
-        --accent-violet: #8b5cf6;
-        --success: #10b981;
-        --danger: #ef4444;
-        --bg-page: #f0fdf4;
-        --bg-card: #ffffff;
-        --text-main: #0f172a;
-        --text-dim: #64748b;
-        --border: #e2e8f0;
-        --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-        --shadow: 0 4px 12px -2px rgba(99, 102, 241, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
-        --shadow-lg: 0 20px 35px -10px rgba(99, 102, 241, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
-        --radius: 18px;
+        --primary: #1f6f4f;
+        --primary-light: #3f916b;
+        --primary-dark: #17563d;
+        --accent-emerald: #2f8f63;
+        --accent-amber: #a86a12;
+        --accent-rose: #b4543f;
+        --accent-violet: #4f6f52;
+        --success: #2f8f63;
+        --danger: #b4543f;
+        --bg-page: #f3f0e7;
+        --bg-card: #fffefb;
+        --text-main: #1c2620;
+        --text-dim: #667268;
+        --border: #e3e6dc;
+        --shadow-sm: 0 1px 2px rgba(28, 38, 32, 0.06);
+        --shadow: 0 4px 12px -4px rgba(28, 38, 32, 0.1);
+        --shadow-lg: 0 12px 28px -10px rgba(28, 38, 32, 0.16);
+        --radius: 14px;
+        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
     }
 
     * {
@@ -67,9 +65,8 @@
     }
 
     body {
-        font-family: 'Inter', -apple-system, sans-serif;
-        background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 45%, #fef3c7 100%);
-        background-attachment: fixed;
+        font-family: var(--font-sans);
+        background: var(--bg-page);
         color: var(--text-main);
         min-height: 100vh;
         display: flex;
@@ -80,12 +77,12 @@
     .container {
         width: 100%;
         max-width: 500px;
-        background: #fbfcfe;
+        background: var(--bg-card);
         min-height: 100vh;
         min-height: 100dvh;
         display: flex;
         flex-direction: column;
-        box-shadow: 0 20px 45px -15px rgba(79, 70, 229, 0.15), 0 0 20px rgba(16, 185, 129, 0.08);
+        box-shadow: 0 0 0 1px var(--border);
         position: relative;
     }
 
@@ -102,14 +99,13 @@
     .logo-box {
         width: 72px;
         height: 72px;
-        background: linear-gradient(135deg, var(--primary), var(--primary-light));
-        border-radius: 20px;
+        background: var(--primary);
+        border-radius: 18px;
         margin: 0 auto 24px;
         display: flex;
         align-items: center;
         justify-content: center;
         color: white;
-        box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
     }
 
     .app-title {
@@ -145,7 +141,7 @@
     .form-group input {
         width: 100%;
         padding: 12px 16px;
-        background: #f3f4f6;
+        background: #f0eee6;
         border: 2px solid transparent;
         border-radius: 12px;
         font-size: 1rem;
@@ -154,10 +150,10 @@
     }
 
     .form-group input:focus {
-        outline: none;
-        border-color: var(--primary-light);
+        outline: 2px solid var(--accent-amber);
+        outline-offset: 1px;
+        border-color: var(--accent-amber);
         background: white;
-        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
     }
 
     .btn {
@@ -194,7 +190,7 @@
     }
 
     .btn-secondary:hover {
-        background: #f9fafb;
+        background: #f7f5ee;
         border-color: #d1d5db;
     }
 
@@ -242,8 +238,8 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
+        background: var(--border);
+        border: 1px solid var(--border);
         padding: 5px 10px;
         border-radius: 999px;
         user-select: none;
@@ -262,32 +258,32 @@
     }
 
     .dot-online {
-        background-color: #10b981;
-        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+        background-color: var(--success);
+        box-shadow: 0 0 0 2px rgba(47, 143, 99, 0.25);
     }
 
     .dot-offline {
-        background-color: #ef4444;
-        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3);
+        background-color: var(--danger);
+        box-shadow: 0 0 0 2px rgba(180, 84, 63, 0.25);
     }
 
     .dot-syncing {
-        background-color: #3b82f6;
+        background-color: var(--accent-amber);
         animation: dot-pulse 1s infinite ease-in-out;
     }
 
     @keyframes dot-pulse {
-        0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3); }
-        50% { transform: scale(0.8); opacity: 0.6; box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.15); }
+        0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 2px rgba(168, 106, 18, 0.3); }
+        50% { transform: scale(0.8); opacity: 0.6; box-shadow: 0 0 0 5px rgba(168, 106, 18, 0.15); }
     }
 
     .pwa-install-btn {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: #eef2ff;
+        background: #e8f2ec;
         color: var(--primary);
-        border: 1px solid #c7d2fe;
+        border: 1px solid #c8ddcd;
         padding: 4px 10px;
         border-radius: 999px;
         font-size: 0.75rem;
@@ -297,7 +293,11 @@
     }
 
     .pwa-install-btn:hover {
-        background: #e0e7ff;
+        background: #d5e7da;
+    }
+
+    .text-primary {
+        color: var(--primary);
     }
 
     .pending-sync-badge {
@@ -321,7 +321,7 @@
     }
 
     .logout-btn {
-        background: #f3f4f6;
+        background: #f0eee6;
         color: var(--text-main);
         border: none;
         padding: 8px;
@@ -354,7 +354,7 @@
     }
 
     .filter-nav-btn {
-        background: #f3f4f6;
+        background: #f0eee6;
         border: none;
         width: 32px;
         height: 32px;
@@ -403,7 +403,7 @@
         font-size: 0.75rem;
         font-weight: 700;
         color: var(--primary);
-        background: #eef2ff;
+        background: #e8f2ec;
         padding: 2px 8px;
         border-radius: 20px;
     }
@@ -419,32 +419,17 @@
         gap: 16px;
         box-sizing: border-box;
         width: 100%;
-        background-color: #fbfcfe;
+        background-color: var(--bg-card);
     }
 
     .summary-hero-card {
-        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #ec4899 100%);
-        border-radius: 20px;
+        background: var(--primary);
+        border-radius: var(--radius);
         padding: 24px 22px;
         color: white;
-        box-shadow: 0 14px 28px -6px rgba(124, 58, 237, 0.4), 0 6px 12px -4px rgba(236, 72, 153, 0.3);
         margin: 0;
         box-sizing: border-box;
         width: 100%;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .summary-hero-card::after {
-        content: '';
-        position: absolute;
-        top: -25px;
-        right: -25px;
-        width: 110px;
-        height: 110px;
-        background: rgba(255, 255, 255, 0.12);
-        border-radius: 50%;
-        pointer-events: none;
     }
 
     .summary-label {
@@ -457,11 +442,10 @@
     }
 
     .summary-value {
-        font-size: 2rem;
+        font-size: 2.5rem;
         font-weight: 800;
         margin-bottom: 12px;
-        letter-spacing: -0.02em;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        letter-spacing: -0.03em;
     }
 
     .summary-meta {
@@ -483,7 +467,7 @@
 
     .stat-card {
         background: #ffffff;
-        border: 1px solid #f1f5f9;
+        border: 1px solid var(--border);
         border-radius: 18px;
         padding: 16px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
@@ -494,7 +478,7 @@
 
     .stat-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 14px -3px rgba(99, 102, 241, 0.1);
+        box-shadow: 0 6px 14px -3px rgba(31, 111, 79, 0.1);
     }
 
     .stat-card-header {
@@ -511,8 +495,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #fdf2f8;
-        color: #db2777;
+        background: #dceee2;
+        color: var(--primary);
     }
 
     .stat-card-title {
@@ -538,7 +522,7 @@
     .progress-bar-container {
         width: 100%;
         height: 6px;
-        background: #f1f5f9;
+        background: var(--border);
         border-radius: 999px;
         overflow: hidden;
         margin-top: 8px;
@@ -546,14 +530,14 @@
 
     .progress-bar-fill {
         height: 100%;
-        background: linear-gradient(90deg, #10b981, #06b6d4);
+        background: var(--success);
         border-radius: 999px;
-        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     .summary-section-card {
         background: #ffffff;
-        border: 1px solid #f1f5f9;
+        border: 1px solid var(--border);
         border-radius: 18px;
         padding: 20px;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
@@ -585,7 +569,7 @@
         margin-bottom: 10px;
         cursor: pointer;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        border: 1px solid #f1f5f9;
+        border: 1px solid var(--border);
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
         box-sizing: border-box;
         width: 100%;
@@ -596,10 +580,10 @@
     }
 
     .trip-breakdown-row:hover {
-        background: #faf5ff;
-        border-color: #d8b4fe;
+        background: #e8f2ec;
+        border-color: #c8ddcd;
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px -2px rgba(217, 70, 239, 0.15);
+        box-shadow: 0 4px 12px -2px rgba(47, 143, 99, 0.15);
     }
 
     .trip-row-top {
@@ -634,7 +618,7 @@
         justify-content: space-between;
         padding: 14px 16px;
         background: #ffffff;
-        border: 1px solid #f1f5f9;
+        border: 1px solid var(--border);
         border-radius: 14px;
         margin-bottom: 10px;
         width: 100%;
@@ -648,10 +632,10 @@
     }
 
     .top-item-row:hover {
-        background: #f0fdf4;
-        border-color: #86efac;
+        background: #e8f2ec;
+        border-color: #c8ddcd;
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.15);
+        box-shadow: 0 4px 12px -2px rgba(47, 143, 99, 0.15);
     }
 
     /* Lists List */
@@ -660,12 +644,12 @@
         flex: 1;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
-        background-color: #fbfcfe;
+        background-color: var(--bg-card);
     }
 
     .list-card {
         background: #ffffff;
-        border: 1px solid #f1f5f9;
+        border: 1px solid var(--border);
         border-radius: var(--radius);
         padding: 18px 20px;
         margin-bottom: 12px;
@@ -678,8 +662,8 @@
     }
 
     .list-card:hover {
-        border-color: #a5b4fc;
-        box-shadow: 0 8px 20px -4px rgba(99, 102, 241, 0.15);
+        border-color: var(--primary-light);
+        box-shadow: 0 8px 20px -4px rgba(31, 111, 79, 0.14);
         transform: translateY(-2px);
     }
 
@@ -730,10 +714,8 @@
         transform: translateX(-50%);
         width: 100%;
         max-width: 500px;
-        background: rgba(255, 255, 255, 0.94);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border-top: 1px solid #f1f5f9;
+        background: var(--bg-card);
+        border-top: 1px solid var(--border);
         display: flex;
         justify-content: space-around;
         padding: 8px 0;
@@ -775,22 +757,22 @@
         right: 24px;
         width: 58px;
         height: 58px;
-        border-radius: 20px;
-        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+        border-radius: 18px;
+        background: var(--primary);
         color: white;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 10px 24px -4px rgba(124, 58, 237, 0.5);
+        box-shadow: var(--shadow);
         cursor: pointer;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s ease;
         z-index: 80;
         border: none;
     }
 
     .fab:hover {
-        transform: scale(1.06);
-        box-shadow: 0 14px 28px -4px rgba(236, 72, 153, 0.6);
+        background: var(--primary-dark);
+        transform: translateY(-2px);
     }
 
     /* Items Section */
@@ -802,15 +784,15 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        border: 1px solid #f1f5f9;
+        border: 1px solid var(--border);
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .item-row:hover {
-        border-color: #a5b4fc;
+        border-color: var(--primary-light);
         transform: translateY(-1px);
-        box-shadow: 0 6px 16px -2px rgba(99, 102, 241, 0.12);
+        box-shadow: 0 6px 16px -2px rgba(31, 111, 79, 0.12);
     }
 
     /* List Total Section */
@@ -854,33 +836,9 @@
         letter-spacing: -0.025em;
     }
 
-    .check-box {
-        width: 24px;
-        height: 24px;
-        border: 2px solid var(--border);
-        border-radius: 7px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.2s;
-        flex-shrink: 0;
-    }
-
-    .check-box.checked {
-        background: var(--primary);
-        border-color: var(--primary);
-        color: white;
-    }
-
     .item-label {
         flex: 1;
         font-weight: 500;
-    }
-
-    .item-row.purchased .item-label {
-        text-decoration: line-through;
-        color: var(--text-dim);
     }
 
     .item-val {
@@ -902,8 +860,7 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(4px);
+        background: rgba(28, 38, 32, 0.5);
         align-items: center;
         justify-content: center;
         z-index: 1000;
@@ -961,7 +918,7 @@
     }
 
     .modal-close:hover {
-        background: #f1f5f9;
+        background: var(--border);
         color: var(--text-main);
     }
 
@@ -971,21 +928,21 @@
         align-items: center;
         gap: 10px;
         padding: 10px 12px;
-        background: #f8fafc;
+        background: #faf9f4;
         border: 1px solid var(--border);
         border-radius: 14px;
         transition: background 0.2s;
     }
 
     .member-pill:hover {
-        background: #f1f5f9;
+        background: var(--border);
     }
 
     .member-avatar {
         width: 32px;
         height: 32px;
         border-radius: 50%;
-        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        background: var(--primary);
         color: white;
         display: flex;
         align-items: center;
@@ -1025,21 +982,21 @@
     }
 
     .role-owner {
-        background: #f5f3ff;
-        color: #7c3aed;
-        border: 1px solid #ddd6fe;
+        background: #e8f2ec;
+        color: #17563d;
+        border: 1px solid #c8ddcd;
     }
 
     .role-editor {
-        background: #ecfdf5;
-        color: #059669;
-        border: 1px solid #a7f3d0;
+        background: #fbf1e0;
+        color: #8a5710;
+        border: 1px solid #ecd8b6;
     }
 
     .role-viewer {
-        background: #eff6ff;
-        color: #2563eb;
-        border: 1px solid #bfdbfe;
+        background: #f0f0ea;
+        color: #5c645b;
+        border: 1px solid #dedfd6;
     }
 
     .member-remove-btn {
@@ -1067,14 +1024,14 @@
         align-items: center;
         gap: 10px;
         padding: 8px 12px;
-        background: #f8fafc;
+        background: #faf9f4;
         border-radius: 12px;
-        border: 1px solid #f1f5f9;
+        border: 1px solid var(--border);
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .activity-row:hover {
-        background: #f1f5f9;
+        background: var(--border);
     }
 
     .activity-icon {
@@ -1129,17 +1086,17 @@
 
     @keyframes activity-pulse {
         0% {
-            background-color: #ecfdf5;
-            border-color: #a7f3d0;
+            background-color: #dceee2;
+            border-color: #c8ddcd;
             transform: scale(1.02);
         }
         50% {
-            background-color: #d1fae5;
-            border-color: #6ee7b7;
+            background-color: #cfe6d7;
+            border-color: #a9cfb6;
         }
         100% {
-            background-color: #f8fafc;
-            border-color: #f1f5f9;
+            background-color: #faf9f4;
+            border-color: var(--border);
             transform: scale(1);
         }
     }
@@ -1168,6 +1125,20 @@
     .toast-notification.show {
         transform: translateX(-50%) translateY(0);
         opacity: 1;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--accent-amber);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
     }
 </style>
 </head>
@@ -1298,12 +1269,12 @@
                     </div>
                 </div>
 
-                <!-- 2x2 Stats Grid -->
+                <!-- Stats Grid -->
                 <div class="stats-cards-grid">
                     <div class="stat-card">
                         <div class="stat-card-header">
                             <span class="stat-card-title">Shopping Trips</span>
-                            <div class="stat-card-icon" style="background: #fdf2f8; color: #db2777;"><i data-lucide="shopping-bag" size="16"></i></div>
+                            <div class="stat-card-icon"><i data-lucide="shopping-bag" size="16"></i></div>
                         </div>
                         <div class="stat-card-value" id="summaryTripsCount">0</div>
                         <div class="stat-card-sub" id="summaryTripsSub">Lists this month</div>
@@ -1312,21 +1283,10 @@
                     <div class="stat-card">
                         <div class="stat-card-header">
                             <span class="stat-card-title">Avg. / Trip</span>
-                            <div class="stat-card-icon" style="background: #fffbeb; color: #d97706;"><i data-lucide="calculator" size="16"></i></div>
+                            <div class="stat-card-icon"><i data-lucide="calculator" size="16"></i></div>
                         </div>
                         <div class="stat-card-value" id="summaryAvgTrip">৳0.00</div>
                         <div class="stat-card-sub">Per shopping list</div>
-                    </div>
-
-                    <div class="stat-card" style="grid-column: span 2;">
-                        <div class="stat-card-header">
-                            <span class="stat-card-title">Items Purchased</span>
-                            <span class="filter-count-badge" id="summaryItemsPercent" style="background: #ecfdf5; color: #059669;">0%</span>
-                        </div>
-                        <div class="stat-card-value" id="summaryItemsRatio">0 / 0 items</div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar-fill" id="summaryProgressBar" style="width: 0%;"></div>
-                        </div>
                     </div>
                 </div>
 
@@ -1375,7 +1335,7 @@
                     <div class="user-badge" onclick="window.syncEngine && window.syncEngine.sync()" style="padding: 4px 8px; cursor: pointer;" title="Network status">
                         <span class="status-indicator-dot dot-online"></span>
                     </div>
-                    <button class="logout-btn" onclick="showShareModal()" title="Family Sharing & Members" style="background: #eef2ff; color: var(--primary);">
+                    <button class="logout-btn" onclick="showShareModal()" title="Family Sharing & Members" style="background: #e8f2ec; color: var(--primary);">
                         <i data-lucide="users" size="18"></i>
                         <span id="memberCountBadge" class="filter-count-badge" style="margin-left: 4px; font-size: 0.7rem; padding: 1px 6px;">1</span>
                     </button>
@@ -1491,7 +1451,7 @@
                 <div class="form-group" style="margin-bottom: 10px;">
                     <label style="font-size: 0.8rem; margin-bottom: 6px; font-weight: 600; display: block;">Invite Member by Email</label>
                     <div style="display: flex; gap: 8px;">
-                        <input type="email" id="inviteEmail" placeholder="family@example.com" required style="flex: 1; padding: 10px 14px; background: #f3f4f6; border: 2px solid transparent; border-radius: 12px; font-size: 0.9rem;">
+                        <input type="email" id="inviteEmail" placeholder="family@example.com" required style="flex: 1; padding: 10px 14px; background: #f0eee6; border: 2px solid transparent; border-radius: 12px; font-size: 0.9rem;">
                         <select id="inviteRole" style="padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-weight: 600; background: white; font-size: 0.9rem;">
                             <option value="editor">Editor</option>
                             <option value="viewer">Viewer</option>
@@ -2101,8 +2061,6 @@
 
             // Calculations
             let totalAmount = 0;
-            let totalItems = 0;
-            let purchasedItems = 0;
             const allItems = [];
 
             lists.forEach(l => {
@@ -2110,8 +2068,6 @@
                 listItems.forEach(item => {
                     const p = item.price || 0;
                     totalAmount += p;
-                    totalItems++;
-                    if (item.purchased) purchasedItems++;
                     allItems.push({
                         ...item,
                         listName: l.name || 'List',
@@ -2122,7 +2078,6 @@
 
             const listsCount = lists.length;
             const avgPerTrip = listsCount > 0 ? (totalAmount / listsCount) : 0;
-            const completionPercent = totalItems > 0 ? Math.round((purchasedItems / totalItems) * 100) : 0;
 
             // Update Hero Card
             const heroTotal = document.getElementById('summaryHeroTotal');
@@ -2143,15 +2098,6 @@
 
             const avgTripEl = document.getElementById('summaryAvgTrip');
             if (avgTripEl) avgTripEl.textContent = `৳${avgPerTrip.toFixed(2)}`;
-
-            const itemsRatioEl = document.getElementById('summaryItemsRatio');
-            if (itemsRatioEl) itemsRatioEl.textContent = `${purchasedItems} / ${totalItems} items`;
-
-            const itemsPercentEl = document.getElementById('summaryItemsPercent');
-            if (itemsPercentEl) itemsPercentEl.textContent = `${completionPercent}%`;
-
-            const progressBar = document.getElementById('summaryProgressBar');
-            if (progressBar) progressBar.style.width = `${completionPercent}%`;
 
             const tripsBadge = document.getElementById('summaryTripsBadge');
             if (tripsBadge) tripsBadge.textContent = `${listsCount} lists`;
@@ -2211,7 +2157,7 @@
                     topItemsContainer.innerHTML = top5.map((item, idx) => `
                         <div class="top-item-row">
                             <div style="display: flex; align-items: center; gap: 12px;">
-                                <div style="width: 26px; height: 26px; border-radius: 8px; background: #eef2ff; color: var(--primary); font-weight: 800; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <div style="width: 26px; height: 26px; border-radius: 8px; background: #e8f2ec; color: var(--primary); font-weight: 800; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                     #${idx + 1}
                                 </div>
                                 <div>
@@ -2221,9 +2167,6 @@
                             </div>
                             <div style="text-align: right; flex-shrink: 0;">
                                 <div style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">৳${(item.price || 0).toFixed(2)}</div>
-                                <div style="font-size: 0.7rem; color: ${item.purchased ? 'var(--success)' : 'var(--text-dim)'}; font-weight: 600; margin-top: 2px;">
-                                    ${item.purchased ? '✓ Purchased' : 'Pending'}
-                                </div>
                             </div>
                         </div>
                     `).join('');
@@ -2313,10 +2256,7 @@
             container.innerHTML = items.map(item => {
                 const isTemp = typeof item.id === 'string' && item.id.startsWith('temp_');
                 return `
-                <div class="item-row ${item.purchased ? 'purchased' : ''}" data-item-id="${item.id}" onclick="togglePurchased('${item.id}')">
-                    <div class="check-box ${item.purchased ? 'checked' : ''}">
-                        ${item.purchased ? '<i data-lucide="check" size="14"></i>' : ''}
-                    </div>
+                <div class="item-row" data-item-id="${item.id}">
                     <div class="item-label">
                         ${escapeHtml(item.name)}
                         ${isTemp ? '<span class="pending-sync-badge">⏳</span>' : ''}
@@ -2481,36 +2421,6 @@
             }
         }
 
-        async function togglePurchased(itemId) {
-            if (!currentListCache || !currentListCache.items) return;
-            const item = currentListCache.items.find(i => String(i.id) === String(itemId));
-            if (!item) return;
-
-            item.purchased = !item.purchased;
-
-            // 1. Update UI and DB instantly
-            await window.appDB.saveList(currentListCache);
-            displayItems(currentListCache.items);
-
-            // 2. Queue mutation
-            if (typeof itemId === 'string' && itemId.startsWith('temp_')) {
-                const items = await window.appDB.getOutboxItems();
-                for (const outboxItem of items) {
-                    if (outboxItem.temp_id === itemId) {
-                        outboxItem.payload.purchased = item.purchased;
-                    }
-                }
-            } else {
-                await window.appDB.queueOutbox('UPDATE_ITEM', { name: item.name, price: item.price, purchased: item.purchased }, null, currentListId, itemId);
-            }
-
-            // 3. Trigger sync
-            if (window.syncEngine) {
-                window.syncEngine.updateStatusUI();
-                window.syncEngine.sync();
-            }
-        }
-
         async function deleteItem(itemId) {
             if (!currentListCache || !currentListCache.items) return;
 
@@ -2618,7 +2528,7 @@
                     const isMe = currentUser && owner.id === currentUser.id;
                     html += `
                         <div class="member-pill">
-                            <div class="member-avatar" style="background: linear-gradient(135deg, #8b5cf6, #6366f1);">
+                            <div class="member-avatar">
                                 <i data-lucide="crown" size="14"></i>
                             </div>
                             <div class="member-info">
@@ -2701,9 +2611,9 @@
                     const data = await response.json();
                     emailInput.value = '';
                     if (feedback) {
-                        feedback.style.background = '#ecfdf5';
+                        feedback.style.background = '#dceee2';
                         feedback.style.color = '#065f46';
-                        feedback.style.border = '1px solid #a7f3d0';
+                        feedback.style.border = '1px solid #c8ddcd';
                         feedback.textContent = data.message || 'Invitation sent successfully!';
                         feedback.classList.remove('hidden');
                     }
@@ -2822,29 +2732,29 @@
             const details = escapeHtml(activity.details || activity.Details || activity.item_name || activity.ItemName || '');
 
             let iconName = 'activity';
-            let iconColor = '#4f46e5';
-            let iconBg = '#eef2ff';
+            let iconColor = '#1f6f4f';
+            let iconBg = '#e8f2ec';
 
             if (action.includes('purchased')) {
                 iconName = 'check-circle-2';
-                iconColor = '#059669';
-                iconBg = '#d1fae5';
+                iconColor = '#1f6f4f';
+                iconBg = '#dceee2';
             } else if (action.includes('added') || action.includes('create')) {
                 iconName = 'plus-circle';
-                iconColor = '#10b981';
-                iconBg = '#ecfdf5';
+                iconColor = '#2f8f63';
+                iconBg = '#dceee2';
             } else if (action.includes('delete') || action.includes('remove')) {
                 iconName = 'trash-2';
-                iconColor = '#ef4444';
-                iconBg = '#fef2f2';
+                iconColor = '#b4543f';
+                iconBg = '#f7e5e0';
             } else if (action.includes('update') || action.includes('edit')) {
                 iconName = 'edit-2';
-                iconColor = '#3b82f6';
-                iconBg = '#eff6ff';
+                iconColor = '#8a5710';
+                iconBg = '#fbf1e0';
             } else if (action.includes('member')) {
                 iconName = 'users';
-                iconColor = '#8b5cf6';
-                iconBg = '#f5f3ff';
+                iconColor = '#5c645b';
+                iconBg = '#efeee6';
             }
 
             return `
@@ -2959,40 +2869,7 @@
                     }
                 }
 
-                const itemEl = document.querySelector(`[data-item-id="${updatedItem.id}"]`);
-                if (itemEl) {
-                    const checkBox = itemEl.querySelector('.check-box');
-                    if (checkBox) {
-                        if (updatedItem.purchased) {
-                            checkBox.classList.add('checked');
-                            checkBox.innerHTML = '<i data-lucide="check" size="14"></i>';
-                        } else {
-                            checkBox.classList.remove('checked');
-                            checkBox.innerHTML = '';
-                        }
-                    }
-                    if (updatedItem.purchased) {
-                        itemEl.classList.add('purchased');
-                    } else {
-                        itemEl.classList.remove('purchased');
-                    }
-                    const labelEl = itemEl.querySelector('.item-label');
-                    if (labelEl) labelEl.textContent = updatedItem.name;
-                    const valEl = itemEl.querySelector('.item-val');
-                    if (valEl) valEl.textContent = `৳${(updatedItem.price || 0).toFixed(2)}`;
-
-                    if (currentListCache && currentListCache.items) {
-                        const total = currentListCache.items.reduce((sum, i) => sum + (i.price || 0), 0);
-                        const totalSection = document.querySelector('.total-section');
-                        if (totalSection) {
-                            const totalAmtEl = totalSection.querySelector('.total-amount');
-                            if (totalAmtEl) totalAmtEl.textContent = `৳${total.toFixed(2)}`;
-                            const totalCountEl = totalSection.querySelector('.total-count');
-                            if (totalCountEl) totalCountEl.textContent = `${currentListCache.items.length} items`;
-                        }
-                    }
-                    lucide.createIcons();
-                } else if (currentListCache && currentListCache.items) {
+                if (currentListCache && currentListCache.items) {
                     displayItems(currentListCache.items);
                 }
 
@@ -3076,7 +2953,7 @@
             invoice.style.padding = '36px';
             invoice.style.background = 'white';
             invoice.style.color = '#111827';
-            invoice.style.fontFamily = "'Inter', sans-serif";
+            invoice.style.fontFamily = getComputedStyle(document.body).fontFamily;
 
             const listDate = new Date(currentListCache.date);
             const dateStr = !isNaN(listDate.getTime()) 
@@ -3087,30 +2964,30 @@
 
             invoice.innerHTML = `
                 <div style="text-align: center; margin-bottom: 30px;">
-                    <div style="width: 36px; height: 36px; background: #4f46e5; border-radius: 12px; margin: 0 auto 4px; display: flex; align-items: center; justify-content: center; color: white;">
+                    <div style="width: 36px; height: 36px; background: var(--primary); border-radius: 12px; margin: 0 auto 4px; display: flex; align-items: center; justify-content: center; color: white;">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                     </div>
                     <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 5px;">Bazar List</h2>
                     <p style="font-size: 12px; color: #6b7280;">Generated by Bazar List App</p>
                 </div>
                 
-                <div style="border-bottom: 2px solid #f3f4f6; padding-bottom: 15px; margin-bottom: 20px;">
+                <div style="border-bottom: 2px solid #f0eee6; padding-bottom: 15px; margin-bottom: 20px;">
                     <p style="font-size: 14px; font-weight: 600;">List Name: <span style="font-weight: 400; color: #4b5563;">${currentListCache.name || 'Shopping List'}</span></p>
                     <p style="font-size: 14px; font-weight: 600;">Date: <span style="font-weight: 400; color: #4b5563;">${dateStr}</span></p>
                 </div>
 
                 <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
                     <thead>
-                        <tr style="text-align: left; border-bottom: 2px solid #f3f4f6;">
+                        <tr style="text-align: left; border-bottom: 2px solid #f0eee6;">
                             <th style="padding: 10px 0; font-size: 12px; text-transform: uppercase; color: #9ca3af;">Item</th>
                             <th style="padding: 10px 0; font-size: 12px; text-transform: uppercase; color: #9ca3af; text-align: right;">Price</th>
                         </tr>
                     </thead>
                     <tbody>
                         ${items.map(item => `
-                            <tr style="border-bottom: 1px solid #f9fafb;">
+                            <tr style="border-bottom: 1px solid #f7f5ee;">
                                 <td style="padding: 12px 0; font-size: 14px;">
-                                    ${item.purchased ? '<span style="color: #10b981;">✓</span> ' : ''}${escapeHtml(item.name)}
+                                    ${escapeHtml(item.name)}
                                 </td>
                                 <td style="padding: 12px 0; font-size: 14px; text-align: right; font-weight: 600;">৳${(item.price || 0).toFixed(2)}</td>
                             </tr>
@@ -3118,9 +2995,9 @@
                     </tbody>
                 </table>
 
-                <div style="background: #f8fafc; padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="background: #faf9f4; padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-weight: 700; color: #64748b; font-size: 12px; text-transform: uppercase;">Total Amount</span>
-                    <span style="font-size: 20px; font-weight: 800; color: #4f46e5;">৳${total.toFixed(2)}</span>
+                    <span style="font-size: 20px; font-weight: 800; color: var(--primary);">৳${total.toFixed(2)}</span>
                 </div>
 
                 <div style="margin-top: 30px; text-align: center; color: #9ca3af; font-size: 10px;">

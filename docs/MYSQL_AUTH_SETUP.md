@@ -224,7 +224,7 @@ The application is optimized for mobile devices:
 
 1. **Login/Register**: Simple forms
 2. **List Management**: Tap to open lists
-3. **Item Management**: Checkbox for purchased, delete button
+3. **Item Management**: Edit and delete buttons
 4. **Floating Action Button**: Easy access to create lists/items
 5. **Smooth Transitions**: No page reloads
 

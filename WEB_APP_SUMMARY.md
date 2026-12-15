@@ -116,15 +116,9 @@ curl -X POST http://localhost:8080/api/items/1/complete
    - Real-time search
    - Instant filtering
 
-4. **Filter Buttons**
-   - All items
-   - Pending only
-   - Completed only
-
-5. **Item List**
+4. **Item List**
    - Beautiful card design
-   - Checkbox to mark complete
-   - Delete button
+   - Edit and delete buttons
    - Category badges
    - Responsive layout
 

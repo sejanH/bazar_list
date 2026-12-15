@@ -6,7 +6,7 @@
 [![JWT Auth](https://img.shields.io/badge/Auth-JWT-black?style=flat&logo=jsonwebtokens)](https://jwt.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A modern, full-featured web application and RESTful API built in Go (Golang) for managing household shopping and grocery (*bazar*) lists. It features JWT-based user authentication, monthly list organization, budget/expense tracking, item status tracking, and a clean, responsive web interface.
+A modern, full-featured web application and RESTful API built in Go (Golang) for managing household shopping and grocery (*bazar*) lists. It features JWT-based user authentication, monthly list organization, budget/expense tracking, shared lists with live updates, and a clean, responsive web interface.
 
 ---
 
@@ -22,7 +22,7 @@ A modern, full-featured web application and RESTful API built in Go (Golang) for
   - Built-in pagination and historical month navigation
 - **📝 Real-Time Shopping & Item Tracking**
   - Add items with name and price tags
-  - Real-time toggle to mark items as purchased/pending
+  - Real-time updates across devices when items are added or changed
   - Automatic calculation of total cost per list and aggregated monthly expenditure
 - **🎨 Modern Responsive Web UI**
   - Fast Single Page Application (SPA) frontend served directly by the backend
@@ -234,15 +234,14 @@ Authorization: Bearer <your_jwt_token>
 |---|---|---|
 | `GET` | `/api/lists/{id}/items` | Get all items in a list |
 | `POST` | `/api/lists/{id}/items` | Add a new item to a list |
-| `PUT` / `PATCH` | `/api/lists/{id}/items/{itemId}` | Update item name, price, or purchased status |
+| `PUT` / `PATCH` | `/api/lists/{id}/items/{itemId}` | Update item name or price |
 | `DELETE` | `/api/lists/{id}/items/{itemId}` | Delete an item from a list |
 
 #### Create Item Request Body
 ```json
 {
   "name": "Milk (2 Liters)",
-  "price": 160.00,
-  "purchased": false
+  "price": 160.00
 }
 ```
 

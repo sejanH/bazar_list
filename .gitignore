@@ -59,3 +59,10 @@ data/
 .cache/
 tmp/
 temp/
+
+# AI
+.commandcode
+.gemini
+.agy
+.claude
+.opencode
