@@ -5,8 +5,10 @@ import * as esbuild from 'esbuild';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = import.meta.dirname;
+// fileURLToPath rather than import.meta.dirname, which needs Node 20.11+.
+const root = path.dirname(fileURLToPath(import.meta.url));
 const outfile = path.join(root, 'static/dist/app.js');
 const watch = process.argv.includes('--watch');
 

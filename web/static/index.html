@@ -1645,6 +1645,7 @@
 
         // Show the screen for a route from the router (reload, back/forward, login redirect).
         function handleRoute(route) {
+            if (route.name !== 'list' && currentListId !== null) leaveListPage();
             switch (route.name) {
                 case 'lists': showListsPage(); break;
                 case 'cards': showCardsPage(); break;
@@ -1816,6 +1817,11 @@
                 });
             }
 
+            if (!window.createAppRouter) {
+                // /dist/app.js missing: the frontend bundle was not built (make build-frontend).
+                document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">App files are missing. Run <code>make build-frontend</code> on the server, then reload.</p>';
+                return;
+            }
             appRouter = window.createAppRouter({ onRoute: handleRoute, isLoggedIn: () => !!token });
             if (token) {
                 loadFxRate().then(() => appRouter.start());
@@ -2059,15 +2065,22 @@
             showSummaryPage();
         }
 
-        function goBack() {
+        // Reset list-page state when leaving it (header arrow, hardware Back, not-found).
+        function leaveListPage() {
             if (window.liveClient) window.liveClient.disconnect();
-            showListsPage();
             currentListId = null;
             currentListCache = null;
             const badge = document.getElementById('memberCountBadge');
             if (badge) badge.textContent = '1';
             const actBadge = document.getElementById('activityCountBadge');
             if (actBadge) actBadge.textContent = '0';
+        }
+
+        // Back to the previous screen if the app has one in history, else to Lists in place.
+        function goBack() {
+            leaveListPage();
+            if (appRouter) appRouter.back('#/lists');
+            else showListsPage();
         }
 
         // --- Month Filter Helpers ---

@@ -3,9 +3,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 
-export const WEB_ROOT = path.resolve(import.meta.dirname, '..');
+export const WEB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function createFakeServer() {
   let nextListId = 100;
