@@ -83,6 +83,7 @@ bazar_list/
 ### Prerequisites
 
 - [Go](https://go.dev/dl/) 1.21 or higher
+- [Node.js](https://nodejs.org/) 18+ (only to build the frontend bundle)
 - [MySQL](https://dev.mysql.com/downloads/) 5.7+ / 8.0+ (or running via Docker)
 - [Git](https://git-scm.com/)
 - [Make](https://www.gnu.org/software/make/) (optional, for helper commands)
@@ -150,6 +151,11 @@ PORT=8080
 ```bash
 # Download dependencies
 go mod download
+
+# Build the frontend bundle once (web/src -> web/static/dist; removes web/node_modules after)
+make build-frontend
+# ...or, while editing frontend code, rebuild on every save:
+#   cd web && npm install && npm run dev
 
 # Run directly via Make
 make run-web
@@ -280,7 +286,9 @@ Authorization: Bearer <your_jwt_token>
 | Command | Description |
 |---|---|
 | `make run-web` | Run the web server directly with environment variables |
-| `make build-web` | Compile web binary to `build/bazarlist-web` |
+| `make build-web` | Build the frontend bundle, then compile the web binary to `build/bazarlist-web` (deletes `web/node_modules` afterwards) |
+| `make build-frontend` | Bundle the frontend JS with esbuild into `web/static/dist/` and delete `web/node_modules` |
+| `make test-frontend` | Run the frontend tests (`node --test`) |
 | `make clean` | Remove build artifacts |
 | `make fmt` | Format Go source files |
 | `make deps` | Download and tidy Go modules |

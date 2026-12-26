@@ -1,28 +1,25 @@
 // Service Worker for Bazar List PWA
-const CACHE_NAME = 'bazarlist-shell-v17';
+// Generated into web/static/sw.js by build.mjs; __BUILD_HASH__ becomes the bundle's content hash.
+const CACHE_NAME = 'bazarlist-shell-__BUILD_HASH__';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/js/db.js',
-  '/js/sync.js',
-  '/js/db.js?v=17',
-  '/js/sync.js?v=17',
-  '/js/live.js?v=17',
+  '/dist/app.js',
   '/icons/icon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-192.png',
   '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
-  '/js/live.js'
+  '/icons/apple-touch-icon.png'
 ];
 
 // Install event: Precache core app shell
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_ASSETS);
+      // cache: 'reload' skips the HTTP cache so a new build never precaches a stale bundle.
+      return cache.addAll(PRECACHE_ASSETS.map((url) => new Request(url, { cache: 'reload' })));
     }).then(() => {
       return self.skipWaiting();
     })

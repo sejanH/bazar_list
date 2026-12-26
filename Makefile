@@ -3,7 +3,7 @@
 # Load environment variables from .env file (if it exists)
 -include .env
 
-.PHONY: help build build-web build-cli clean test test-coverage fmt lint run run-web install deps
+.PHONY: help build build-web build-frontend test-frontend build-cli clean test test-coverage fmt lint run run-web install deps
 
 # Variables
 WEB_APP_NAME=bazarlist-web
@@ -28,6 +28,8 @@ help:
 	@echo "  make build          - Build CLI and web applications"
 	@echo "  make build-cli      - Build CLI application only"
 	@echo "  make build-web      - Build web application only"
+	@echo "  make build-frontend - Bundle frontend JS, then delete web/node_modules"
+	@echo "  make test-frontend  - Run frontend tests"
 	@echo "  make clean          - Clean build artifacts"
 	@echo "  make run            - Run CLI application"
 	@echo "  make run-web        - Run web application"
@@ -41,8 +43,18 @@ help:
 # Build web application only
 build: build-web
 
+# Bundle the frontend (web/src -> web/static/dist), then free the disk used by node_modules
+build-frontend:
+	@echo "Building frontend..."
+	@cd web && npm ci --no-audit --no-fund && npm run build && rm -rf node_modules
+	@echo "Frontend build complete: web/static/dist/app.js"
+
+# Run frontend tests
+test-frontend:
+	@cd web && npm ci --no-audit --no-fund && npm test
+
 # Build web application
-build-web:
+build-web: build-frontend
 	@echo "Building web application..."
 	@mkdir -p $(BUILD_DIR)
 	@go build -o $(WEB_BINARY) $(WEB_MAIN_FILE)
