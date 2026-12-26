@@ -7,3 +7,7 @@ import './live.js';
 import { createRouter } from './router.js';
 
 window.createAppRouter = createRouter;
+
+import { renderCardsList } from './components/CardsList.js';
+
+window.renderCardsList = renderCardsList;

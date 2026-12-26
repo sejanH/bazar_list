@@ -2818,45 +2818,14 @@
             const badge = document.getElementById('cardsCountBadge');
             if (badge) badge.textContent = `${cards.length} ${cards.length === 1 ? 'card' : 'cards'}`;
 
-            if (cards.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-view">
-                        <i data-lucide="credit-card" size="48"></i>
-                        <p>No payment cards yet</p>
-                        <p style="font-size: 0.8rem; margin-top: 8px;">Tap + to add a card</p>
-                    </div>
-                `;
-                lucide.createIcons();
-                return;
-            }
-
-            container.innerHTML = cards.map(card => {
-                const isTemp = typeof card.id === 'string' && card.id.startsWith('temp_');
-                return `
-                    <div class="list-card">
-                        ${cardBrandMarkup(card.brand)}
-                        <div class="list-card-content">
-                            <div class="list-title">
-                                ${escapeHtml(card.name || 'Payment Card')}
-                                ${isTemp ? '<span class="pending-sync-badge">⏳</span>' : ''}
-                            </div>
-                            <div class="list-info">
-                                <span>${escapeHtml(maskedCardLabel(card))}</span>
-                                <span>Select a currency when attaching to a list</span>
-                            </div>
-                        </div>
-                        <div class="item-actions-row">
-                            <button class="icon-btn" onclick="showEditCardModal('${card.id}')" title="Edit Card">
-                                <i data-lucide="edit-3" size="16"></i>
-                            </button>
-                            <button class="icon-btn" onclick="deleteCard('${card.id}')" title="Delete Card">
-                                <i data-lucide="trash-2" size="16"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            lucide.createIcons();
+            // Rendered by the Preact CardsList component (web/src/components/CardsList.js).
+            window.renderCardsList(container, {
+                cards,
+                brandMarkup: cardBrandMarkup,
+                maskedLabel: maskedCardLabel,
+                onEdit: showEditCardModal,
+                onDelete: deleteCard,
+            });
         }
 
         function showAddCardModal() {
