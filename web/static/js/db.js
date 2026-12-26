@@ -269,6 +269,29 @@ class AppDB {
     });
   }
 
+  async updateOutboxItem(entry) {
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['outbox'], 'readwrite');
+      tx.objectStore('outbox').put(entry);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  // Rewrite pending outbox entries that point at a client temp id so they
+  // survive a page reload (the in-memory temp→server map does not).
+  async remapOutboxIds(tempId, serverId) {
+    const items = await this.getOutboxItems();
+    for (const entry of items) {
+      let changed = false;
+      if (entry.target_list_id === tempId) { entry.target_list_id = serverId; changed = true; }
+      if (entry.target_item_id === tempId) { entry.target_item_id = serverId; changed = true; }
+      if (entry.payload && entry.payload.card_id === tempId) { entry.payload.card_id = serverId; changed = true; }
+      if (changed) await this.updateOutboxItem(entry);
+    }
+  }
+
   async countOutbox() {
     const db = await this.getDB();
     return new Promise((resolve, reject) => {

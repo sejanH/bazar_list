@@ -5,6 +5,8 @@ class SyncEngine {
     this.isSyncing = false;
     this.tempIdMap = new Map(); // Maps client temp_ids to permanent server IDs
     this.onSyncCompleteCallbacks = [];
+    this.onIdRemapCallbacks = [];
+    this.resyncRequested = false;
   }
 
   init() {
@@ -39,6 +41,24 @@ class SyncEngine {
     this.onSyncCompleteCallbacks.push(cb);
   }
 
+  // Called with (tempId, serverId) when an offline-created entity gets its server id.
+  onIdRemap(cb) {
+    this.onIdRemapCallbacks.push(cb);
+  }
+
+  async remapId(tempId, serverId) {
+    this.tempIdMap.set(tempId, serverId);
+    // Persist into pending outbox entries so the mapping survives a reload.
+    await window.appDB.remapOutboxIds(tempId, serverId);
+    this.onIdRemapCallbacks.forEach(cb => {
+      try { cb(tempId, serverId); } catch (err) { console.error('ID remap callback error:', err); }
+    });
+  }
+
+  isTempId(id) {
+    return typeof id === 'string' && id.startsWith('temp_');
+  }
+
   async updateStatusUI() {
     const dots = document.querySelectorAll('.status-indicator-dot');
     if (!dots || dots.length === 0) return;
@@ -71,7 +91,12 @@ class SyncEngine {
 
   async sync() {
     const token = localStorage.getItem('token');
-    if (!token || !navigator.onLine || this.isSyncing) {
+    if (this.isSyncing) {
+      // Don't drop the request: changes queued mid-sync must go out right after.
+      this.resyncRequested = true;
+      return;
+    }
+    if (!token || !navigator.onLine) {
       this.updateStatusUI();
       return;
     }
@@ -98,6 +123,20 @@ class SyncEngine {
           targetItemId = this.tempIdMap.get(targetItemId);
         }
 
+        // A dependency created offline has not synced yet: skip for now, or drop
+        // the entry if its CREATE no longer exists (it can never be delivered).
+        let payloadCardId = entry.payload && entry.payload.card_id;
+        if (this.tempIdMap.has(payloadCardId)) payloadCardId = this.tempIdMap.get(payloadCardId);
+        const pendingTemp = [targetListId, targetItemId, payloadCardId].find(id => this.isTempId(id));
+        if (pendingTemp) {
+          const stillPending = items.some(e => e.temp_id === pendingTemp && e.id !== entry.id);
+          if (!stillPending) {
+            console.warn('Dropping outbox entry for unsynced temp id', pendingTemp, entry);
+            await window.appDB.deleteOutboxItem(entry.id);
+          }
+          continue;
+        }
+
         let success = false;
         let responseData = null;
 
@@ -116,10 +155,18 @@ class SyncEngine {
               if (res.ok) {
                 responseData = await res.json();
                 if (entry.temp_id && responseData.id) {
-                  this.tempIdMap.set(entry.temp_id, responseData.id);
-                  // Update IndexedDB list key from temp to server ID
+                  // Move the local list from temp key to server ID, keeping items
+                  // that were added before the list itself reached the server.
+                  const localList = await window.appDB.getList(entry.temp_id);
+                  const pendingItems = ((localList && localList.items) || [])
+                    .filter(i => this.isTempId(i.id))
+                    .map(i => ({ ...i, list_id: responseData.id }));
                   await window.appDB.deleteList(entry.temp_id);
-                  await window.appDB.saveList(responseData);
+                  await window.appDB.saveList({
+                    ...responseData,
+                    items: [...(responseData.items || []), ...pendingItems]
+                  });
+                  await this.remapId(entry.temp_id, responseData.id);
                 }
                 success = true;
               } else if (res.status === 401) {
@@ -176,16 +223,21 @@ class SyncEngine {
               if (res.ok) {
                 responseData = await res.json();
                 if (entry.temp_id && responseData.id) {
-                  this.tempIdMap.set(entry.temp_id, responseData.id);
                   // Update item in local list in IndexedDB
                   const localList = await window.appDB.getList(targetListId);
                   if (localList && localList.items) {
                     const itemIdx = localList.items.findIndex(i => i.id === entry.temp_id);
+                    const alreadyThere = localList.items.some(i => i.id === responseData.id);
                     if (itemIdx !== -1) {
-                      localList.items[itemIdx] = responseData;
+                      if (alreadyThere) {
+                        localList.items.splice(itemIdx, 1); // live event already added it
+                      } else {
+                        localList.items[itemIdx] = responseData;
+                      }
                       await window.appDB.saveList(localList);
                     }
                   }
+                  await this.remapId(entry.temp_id, responseData.id);
                 }
                 success = true;
               } else if (res.status === 404) {
@@ -245,8 +297,8 @@ class SyncEngine {
               if (res.ok) {
                 responseData = await res.json();
                 if (entry.temp_id && responseData.id) {
-                  this.tempIdMap.set(entry.temp_id, responseData.id);
                   await window.appDB.deleteCard(entry.temp_id);
+                  await this.remapId(entry.temp_id, responseData.id);
                 }
                 await window.appDB.saveCard(responseData);
                 success = true;
@@ -303,6 +355,8 @@ class SyncEngine {
             case 'SET_CARD': {
               let cardId = entry.payload.card_id;
               if (this.tempIdMap.has(cardId)) cardId = this.tempIdMap.get(cardId);
+              // Older queued entries stored the <select> string value ("3"); the API needs a number.
+              if (typeof cardId === 'string' && /^\d+$/.test(cardId)) cardId = Number(cardId);
               const res = await fetch(`/api/lists/${targetListId}/card`, {
                 method: 'PUT',
                 headers: {
@@ -338,12 +392,18 @@ class SyncEngine {
       this.isSyncing = false;
       this.updateStatusUI();
 
-      // Trigger completion callbacks if all items synced
-      const remaining = await window.appDB.countOutbox();
-      if (remaining === 0) {
-        this.onSyncCompleteCallbacks.forEach(cb => {
-          try { cb(); } catch (err) { console.error('Sync callback error:', err); }
-        });
+      if (this.resyncRequested) {
+        // Changes were queued mid-sync; the follow-up run fires the callbacks.
+        this.resyncRequested = false;
+        this.sync();
+      } else {
+        // Trigger completion callbacks if all items synced
+        const remaining = await window.appDB.countOutbox();
+        if (remaining === 0) {
+          this.onSyncCompleteCallbacks.forEach(cb => {
+            try { cb(); } catch (err) { console.error('Sync callback error:', err); }
+          });
+        }
       }
     }
   }
