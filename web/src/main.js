@@ -3,3 +3,7 @@
 import './db.js';
 import './sync.js';
 import './live.js';
+
+import { createRouter } from './router.js';
+
+window.createAppRouter = createRouter;

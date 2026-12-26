@@ -34,3 +34,8 @@ test('bundle defines the data-layer globals', () => {
   assert.ok(win.syncEngine, 'syncEngine');
   assert.ok(win.liveClient, 'liveClient');
 });
+
+test('bundle exposes the router factory', () => {
+  const { win } = loadScripts(['static/dist/app.js']);
+  assert.equal(typeof win.createAppRouter, 'function');
+});
