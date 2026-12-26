@@ -11,3 +11,9 @@ window.createAppRouter = createRouter;
 import { renderCardsList } from './components/CardsList.js';
 
 window.renderCardsList = renderCardsList;
+
+import { summarizePayments } from './payments.js';
+import { renderPaymentMethods } from './components/PaymentMethods.js';
+
+window.summarizePayments = summarizePayments;
+window.renderPaymentMethods = renderPaymentMethods;

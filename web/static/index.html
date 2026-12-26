@@ -1400,6 +1400,20 @@
                     </div>
                 </div>
 
+                <!-- Payment Methods: cash (no card) vs each card -->
+                <div class="summary-section-card">
+                    <div class="summary-section-header">
+                        <div class="summary-section-title">
+                            <i data-lucide="wallet" class="text-primary" size="18"></i>
+                            Payment Methods
+                        </div>
+                        <span class="user-name" id="summaryPaymentsBadge">0 methods</span>
+                    </div>
+                    <div id="summaryPaymentsList">
+                        <!-- Rendered by Preact (web/src/components/PaymentMethods.js) -->
+                    </div>
+                </div>
+
                 <!-- Shopping Trips Breakdown -->
                 <div class="summary-section-card">
                     <div class="summary-section-header">
@@ -2309,6 +2323,27 @@
 
         // --- Summary Tab Data Handler ---
 
+        // Summary "Payment Methods": lists with no card count as cash.
+        async function renderPaymentReport(lists) {
+            const container = document.getElementById('summaryPaymentsList');
+            if (!container) return;
+            let cards = [];
+            try {
+                cards = await window.appDB.getCards(currentUser.id);
+            } catch (err) {
+                console.warn('IndexedDB read cards error:', err);
+            }
+            const rows = window.summarizePayments(lists, cards, { userId: currentUser.id, toBDT });
+            const badge = document.getElementById('summaryPaymentsBadge');
+            if (badge) badge.textContent = `${rows.length} ${rows.length === 1 ? 'method' : 'methods'}`;
+            window.renderPaymentMethods(container, {
+                rows,
+                brandMarkup: cardBrandMarkup,
+                maskedLabel: maskedCardLabel,
+                formatMoney: (amount) => formatMoney(amount, 'BDT'),
+            });
+        }
+
         async function loadSummaryData(month = currentMonth) {
             let lists = [];
             const targetMonth = month || currentMonth;
@@ -2327,6 +2362,16 @@
 
             // 2. Fetch all lists for this month from API if online
             if (navigator.onLine && token) {
+                try {
+                    // Card names for the Payment Methods report.
+                    const cardsRes = await apiFetch(`${API_BASE}/cards`);
+                    if (cardsRes && cardsRes.ok) {
+                        cardsCache = await cardsRes.json();
+                        await window.appDB.saveCards(cardsCache, currentUser.id);
+                    }
+                } catch (e) {
+                    console.warn('Could not refresh cards for summary, using cached cards.');
+                }
                 try {
                     let url = `${API_BASE}/lists?limit=100`;
                     if (targetMonth) url += `&month=${targetMonth}`;
@@ -2371,6 +2416,8 @@
                     });
                 });
             });
+
+            renderPaymentReport(lists);
 
             const listsCount = lists.length;
             const avgPerTrip = listsCount > 0 ? (totalAmount / listsCount) : 0;
