@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import vm from 'node:vm';
 import { WEB_ROOT, loadScripts } from './helpers.js';
 
 const APP = path.join(WEB_ROOT, 'static/dist/app.js');
@@ -38,4 +39,33 @@ test('bundle defines the data-layer globals', () => {
 test('bundle exposes the router factory', () => {
   const { win } = loadScripts(['static/dist/app.js']);
   assert.equal(typeof win.createAppRouter, 'function');
+});
+
+// Runs the generated service worker's fetch handler with the network down.
+async function offlineNavigation(cacheEntries) {
+  const listeners = {};
+  const ctx = {
+    self: { addEventListener: (t, cb) => { listeners[t] = cb; } },
+    caches: { match: async (url) => cacheEntries[url] },
+    fetch: async () => { throw new TypeError('Failed to fetch'); },
+    URL, Request: class { constructor(u) { this.url = u; } }, Promise, console,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(SW, 'utf8'), ctx);
+  let responded;
+  listeners.fetch({
+    request: { url: 'http://localhost/#/lists', mode: 'navigate' },
+    respondWith: (p) => { responded = p; },
+  });
+  return responded;
+}
+
+test('offline navigation serves the cached shell, not the redirected /index.html', async () => {
+  // Go's FileServer answers /index.html with a 301 to /, so that cache entry is redirected;
+  // browsers reject a redirected response for a navigation (net::ERR_FAILED).
+  const res = await offlineNavigation({
+    '/index.html': { redirected: true, body: 'redirected' },
+    '/': { redirected: false, body: 'shell' },
+  });
+  assert.equal(res && res.body, 'shell');
 });

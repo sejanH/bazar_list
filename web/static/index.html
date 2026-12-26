@@ -1641,6 +1641,22 @@
         let currentListId = null;
         let currentListCache = null;
         let editingItemId = null;
+        let appRouter = null; // screen addresses (#/summary, #/lists, #/cards, #/list/:id); see web/src/router.js
+
+        // Show the screen for a route from the router (reload, back/forward, login redirect).
+        function handleRoute(route) {
+            switch (route.name) {
+                case 'lists': showListsPage(); break;
+                case 'cards': showCardsPage(); break;
+                case 'list': showListPage(route.params.id); break;
+                case 'login': showLoginPage(); break;
+                default: showSummaryPage();
+            }
+        }
+
+        function recordRoute(hash) {
+            if (appRouter) appRouter.record(hash);
+        }
         let editingCardId = null;
         let cardsCache = [];
         let fxRate = null;
@@ -1769,6 +1785,7 @@
                         currentListId = serverId;
                         if (currentListCache) currentListCache.id = serverId;
                         if (window.liveClient) window.liveClient.connect(serverId);
+                        if (appRouter) appRouter.replace('#/list/' + serverId);
                     }
                     if (currentListCache && currentListCache.items) {
                         const hasReal = currentListCache.items.some(i => i.id === serverId);
@@ -1799,10 +1816,11 @@
                 });
             }
 
+            appRouter = window.createAppRouter({ onRoute: handleRoute, isLoggedIn: () => !!token });
             if (token) {
-                loadFxRate().then(() => showSummaryPage());
+                loadFxRate().then(() => appRouter.start());
             } else {
-                showLoginPage();
+                appRouter.start();
             }
         });
 
@@ -1840,7 +1858,7 @@
                     localStorage.setItem('token', token);
                     localStorage.setItem('user', JSON.stringify(currentUser));
                     await loadFxRate();
-                    showSummaryPage();
+                    handleRoute(appRouter.takePendingRoute());
                     if (window.syncEngine) window.syncEngine.sync();
                 } else {
                     showError(data.error || 'Invalid email or password');
@@ -1890,7 +1908,7 @@
                     localStorage.setItem('token', token);
                     localStorage.setItem('user', JSON.stringify(currentUser));
                     await loadFxRate();
-                    showSummaryPage();
+                    handleRoute(appRouter.takePendingRoute());
                     if (window.syncEngine) window.syncEngine.sync();
                 } else {
                     showError(data.error || 'Registration failed');
@@ -1912,6 +1930,7 @@
             localStorage.removeItem('user');
             token = null;
             currentUser = {};
+            if (appRouter) appRouter.replace('#/login');
             showLoginPage();
         }
 
@@ -1958,6 +1977,7 @@
             loadLists(currentMonth);
             lucide.createIcons();
             updateNavActive('lists');
+            recordRoute('#/lists');
         }
 
         function showSummaryPage() {
@@ -1977,6 +1997,7 @@
 
             document.getElementById('usernameDisplay').textContent = currentUser.name || currentUser.email || 'User';
             updateNavActive('summary');
+            recordRoute('#/summary');
             loadSummaryData(currentMonth);
             lucide.createIcons();
         }
@@ -1997,6 +2018,7 @@
 
             document.getElementById('usernameDisplay').textContent = currentUser.name || currentUser.email || 'User';
             updateNavActive('cards');
+            recordRoute('#/cards');
             loadCards();
             lucide.createIcons();
         }
@@ -2005,6 +2027,7 @@
             // List cards pass ids as strings; IndexedDB keys synced lists by number.
             if (typeof listId === 'string' && /^\d+$/.test(listId)) listId = Number(listId);
             currentListId = listId;
+            recordRoute('#/list/' + listId);
             document.getElementById('loginPage').classList.add('hidden');
             document.getElementById('listsPage').classList.add('hidden');
             document.getElementById('listPage').classList.remove('hidden');
@@ -2464,11 +2487,13 @@
 
         async function loadListDetails(listId) {
             const container = document.getElementById('itemsContainer');
+            let found = false;
 
             // 1. Instant render from IndexedDB
             try {
                 const cachedList = await window.appDB.getList(listId);
                 if (cachedList) {
+                    found = true;
                     currentListCache = cachedList;
                     const listDate = new Date(cachedList.date);
                     const dateStr = !isNaN(listDate.getTime()) 
@@ -2488,7 +2513,16 @@
             if (navigator.onLine && token && !(typeof listId === 'string' && listId.startsWith('temp_'))) {
                 try {
                     const response = await apiFetch(`${API_BASE}/lists/${listId}`);
+                    if (response && (response.status === 403 || response.status === 404) && !found) {
+                        // Deleted, or not shared with this user (e.g. reload on an old #/list/ address).
+                        if (currentListId === listId) {
+                            showToast('List not found');
+                            goBack();
+                        }
+                        return;
+                    }
                     if (response && response.ok) {
+                        found = true;
                         const list = await response.json();
                         currentListCache = list;
                         await window.appDB.saveList(list);
@@ -2505,6 +2539,10 @@
                     console.warn('Could not fetch list details from server, using local data.');
                 }
             }
+
+            // Nothing local and nothing from the server (offline, or a temp list that has
+            // since synced under a new id): there is no list to show here.
+            if (!found && token && currentListId === listId) goBack();
         }
 
         function displayItems(items = []) {

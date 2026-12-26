@@ -2,8 +2,7 @@
 // Generated into web/static/sw.js by build.mjs; __BUILD_HASH__ becomes the bundle's content hash.
 const CACHE_NAME = 'bazarlist-shell-__BUILD_HASH__';
 const PRECACHE_ASSETS = [
-  '/',
-  '/index.html',
+  '/', // the app shell; '/index.html' is a 301 to '/' from the Go file server, so it is not cached
   '/manifest.json',
   '/dist/app.js',
   '/icons/icon.svg',
@@ -60,9 +59,9 @@ self.addEventListener('fetch', (event) => {
   // 2. Navigation requests: Network-first falling back to cached index.html
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => {
-        return caches.match('/index.html') || caches.match('/');
-      })
+      // Offline: serve the cached shell. caches.match() returns a Promise, so a `||`
+      // fallback never runs; and a redirected response is rejected for navigations.
+      fetch(event.request).catch(() => caches.match('/'))
     );
     return;
   }
